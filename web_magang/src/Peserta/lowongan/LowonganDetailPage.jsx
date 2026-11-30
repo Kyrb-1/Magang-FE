@@ -1,0 +1,223 @@
+import { useCallback, useMemo } from "react";
+import {
+  ArrowLeft,
+  Building2,
+  CalendarClock,
+  Clock3,
+  GraduationCap,
+  MapPin,
+  Send,
+  Users,
+} from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import EmptyState from "../../components/ui/EmptyState";
+import InfoRow from "../../components/ui/InfoRow";
+import Panel from "../../components/ui/Panel";
+import StatusPill from "../../components/ui/StatusPill";
+import useApiResource from "../../hooks/useApiResource";
+import usePageTitle from "../../hooks/usePageTitle";
+import { formatTanggal } from "../../lib/format";
+import { bacaKuota } from "./quota";
+import { listLowonganPeserta, resolveLogoUrl } from "./api";
+import { lamaranInfo, statusLabels, statusTones } from "./constants";
+import { normalisasiLowonganLamaran } from "../lamaran/lowongan";
+import { statusLowongan } from "./status";
+
+function DetailSkeleton() {
+  return (
+    <div className="grid gap-5 lg:grid-cols-[1.4fr_0.6fr]">
+      <div className="space-y-5">
+        <div className="h-56 animate-pulse rounded-2xl bg-white/60" />
+        <div className="h-48 animate-pulse rounded-2xl bg-white/60" />
+      </div>
+      <div className="h-72 animate-pulse rounded-2xl bg-white/60" />
+    </div>
+  );
+}
+
+function DetailText({ title, value }) {
+  if (!value) return null;
+
+  return (
+    <section>
+      <h2 className="text-[13px] font-extrabold text-ink">{title}</h2>
+      <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-moss">{value}</p>
+    </section>
+  );
+}
+
+export default function LowonganDetailPage() {
+  const { id } = useParams();
+  const fetchLowongan = useCallback(() => listLowonganPeserta(), []);
+  const { data, loading, error, reload } = useApiResource(fetchLowongan, {
+    key: "peserta:lowongan",
+  });
+  const lowongan = useMemo(
+    () => normalisasiLowonganLamaran((data ?? []).find((item) => String(item.id) === id)),
+    [data, id],
+  );
+
+  usePageTitle(lowongan ? `${lowongan.posisi} | Detail lowongan` : "Detail lowongan | RuangMagang");
+
+  const status = lowongan ? statusLowongan(lowongan) : null;
+  const kuota = bacaKuota(lowongan);
+  const sudahMelamar = Boolean(lowongan?.sudah_mendaftar ?? lowongan?.sudah_daftar);
+  const statusLamaran = lowongan?.status_lamaran;
+  const infoLamaran = lamaranInfo[statusLamaran] ?? {
+    label: "Lamaran sudah diajukan",
+    tone: "success",
+  };
+  const bisaMelamar =
+    lowongan &&
+    !sudahMelamar &&
+    (typeof lowongan.bisa_dilamar === "boolean"
+      ? lowongan.bisa_dilamar
+      : status === "aktif" && !kuota.penuh);
+  const logoUrl = lowongan ? resolveLogoUrl(lowongan) : null;
+
+  return (
+    <div className="space-y-5">
+      <Link
+        to="/siswa/lowongan"
+        className="inline-flex items-center gap-1.5 text-[12px] font-bold text-moss transition hover:text-ink"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        Kembali ke lowongan
+      </Link>
+
+      {loading ? (
+        <DetailSkeleton />
+      ) : error ? (
+        <div className="rounded-2xl border border-amber-700/15 bg-amber-50 px-5 py-6 text-center">
+          <p className="text-[13.5px] font-extrabold text-amber-900">Detail lowongan gagal dimuat</p>
+          <p className="mt-1 text-[12.5px] text-amber-800">
+            Periksa koneksi ke server lalu coba lagi.
+          </p>
+          <button
+            type="button"
+            onClick={reload}
+            className="mt-3 rounded-full border border-amber-700/20 bg-white px-4 py-2 text-[12px] font-bold text-amber-900"
+          >
+            Coba lagi
+          </button>
+        </div>
+      ) : !lowongan ? (
+        <EmptyState
+          title="Lowongan tidak ditemukan"
+          description="Lowongan mungkin sudah tidak tersedia. Kembali ke daftar untuk melihat lowongan lainnya."
+        />
+      ) : (
+        <>
+          <Panel>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div className="flex min-w-0 items-center gap-4">
+                <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-cream text-lg font-extrabold text-moss">
+                  {logoUrl ? (
+                    <img src={logoUrl} alt="" className="size-full object-cover" />
+                  ) : (
+                    (lowongan.nama_perusahaan || "?").charAt(0).toUpperCase()
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold tracking-[0.12em] text-moss/70 uppercase">
+                    {lowongan.bidang || "Lowongan magang"}
+                  </p>
+                  <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink">
+                    {lowongan.posisi || "Posisi magang"}
+                  </h1>
+                  <p className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold text-moss">
+                    <Building2 className="size-4 shrink-0" aria-hidden="true" />
+                    {lowongan.nama_perusahaan}
+                  </p>
+                </div>
+              </div>
+              <StatusPill tone={statusTones[status]}>{statusLabels[status]}</StatusPill>
+            </div>
+          </Panel>
+
+          <div className="grid gap-5 lg:grid-cols-[1.4fr_0.6fr]">
+            <div className="space-y-5">
+              <Panel title="Tentang posisi">
+                <div className="space-y-5">
+                  <DetailText title="Deskripsi pekerjaan" value={lowongan.deskripsi} />
+                  <DetailText title="Persyaratan" value={lowongan.persyaratan} />
+                  {!lowongan.deskripsi && !lowongan.persyaratan && (
+                    <p className="text-[12.5px] text-moss">
+                      Informasi deskripsi dan persyaratan belum tersedia.
+                    </p>
+                  )}
+                </div>
+              </Panel>
+
+              <Panel title="Informasi lowongan">
+                <div>
+                  <InfoRow icon={MapPin} label="Lokasi" value={lowongan.lokasi} />
+                  <InfoRow
+                    icon={Clock3}
+                    label="Sistem kerja"
+                    value={lowongan.sistem_kerja || lowongan.tipe_kerja}
+                  />
+                  <InfoRow icon={CalendarClock} label="Durasi" value={lowongan.durasi} />
+                  <InfoRow
+                    icon={GraduationCap}
+                    label="Jurusan yang sesuai"
+                    value={lowongan.jurusan}
+                  />
+                  <InfoRow
+                    icon={CalendarClock}
+                    label="Tanggal mulai"
+                    value={formatTanggal(lowongan.tanggal_buka)}
+                  />
+                  <InfoRow
+                    icon={CalendarClock}
+                    label="Batas pendaftaran"
+                    value={formatTanggal(lowongan.batas_pendaftaran)}
+                  />
+                </div>
+              </Panel>
+            </div>
+
+            <div className="space-y-5">
+              <Panel title="Kuota pendaftaran">
+                <InfoRow
+                  icon={Users}
+                  label="Kuota"
+                  value={
+                    kuota.diketahui
+                      ? `${kuota.terisi} dari ${kuota.kuota} terisi`
+                      : "Belum tersedia"
+                  }
+                />
+                {kuota.diketahui && (
+                  <p className="mt-3 text-[11.5px] text-moss">
+                    {kuota.penuh ? "Kuota lowongan sudah penuh." : `Sisa ${kuota.sisa} kursi.`}
+                  </p>
+                )}
+              </Panel>
+
+              <Panel title="Ajukan lamaran">
+                {sudahMelamar ? (
+                  <p className="rounded-xl bg-emerald-50 px-3 py-2.5 text-[12px] font-bold text-emerald-900">
+                    {infoLamaran.label}
+                  </p>
+                ) : bisaMelamar ? (
+                  <Link
+                    to={`/siswa/lowongan/${lowongan.id}/lamaran`}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-800 px-4 py-2.5 text-[12.5px] font-bold text-white transition hover:bg-emerald-900"
+                  >
+                    <Send className="size-4" aria-hidden="true" />
+                    Lamar sekarang
+                  </Link>
+                ) : (
+                  <p className="text-[12px] leading-relaxed text-moss">
+                    Lowongan ini belum dapat dilamar.
+                  </p>
+                )}
+              </Panel>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,289 @@
+import { useCallback, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Clock3, CircleAlert, History, Search, Undo2, X } from "lucide-react";
+import EmptyState from "../../components/ui/EmptyState";
+import SelectMenu from "../../components/ui/SelectMenu";
+import StatusPill from "../../components/ui/StatusPill";
+import ToastNotice from "../../components/ui/ToastNotice";
+import useApiResource from "../../hooks/useApiResource";
+import usePageTitle from "../../hooks/usePageTitle";
+import { formatWaktu } from "../../lib/format";
+import { parseValidationError } from "../../lib/validationError";
+import { batalLamaran, getRiwayatLamaran } from "./api";
+import {
+  riwayatStatusLabel,
+  riwayatStatusOptions,
+  riwayatStatusTones,
+} from "./constants";
+
+const inputClass =
+  "h-11 w-full rounded-full border border-ink/10 bg-white px-4 text-[13px] text-ink transition placeholder:text-moss/50 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 focus:outline-none";
+
+const urutanOptions = [
+  { value: "terbaru", label: "Terbaru dikirim dulu" },
+  { value: "terlama", label: "Terlama dikirim dulu" },
+];
+
+function Skeleton() {
+  return (
+    <div className="space-y-4">
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div key={index} className="h-[108px] animate-pulse rounded-2xl bg-white/60" />
+      ))}
+    </div>
+  );
+}
+
+function FooterButton({ disabled, onClick, children }) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3.5 py-1.5 text-[11.5px] font-bold text-moss transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {children}
+    </button>
+  );
+}
+
+export default function RiwayatPage() {
+  usePageTitle("Riwayat lamaran | RuangMagang");
+
+  const [q, setQ] = useState("");
+  const [status, setStatus] = useState("");
+  const [urutan, setUrutan] = useState("terbaru");
+  const [page, setPage] = useState(1);
+  const [notice, setNotice] = useState("");
+  const [batalError, setBatalError] = useState("");
+  const [batalPendingId, setBatalPendingId] = useState(null);
+
+  const params = useMemo(
+    () => ({ q: q.trim(), status, urutan, page: Math.max(1, page) }),
+    [q, status, urutan, page],
+  );
+
+  const resourceKey = `peserta:lamaran:riwayat:${JSON.stringify(params)}`;
+  const fetchRiwayat = useCallback(() => getRiwayatLamaran(params), [params]);
+  const { data, loading, error, reload } = useApiResource(fetchRiwayat, {
+    key: resourceKey,
+  });
+
+  const riwayat = useMemo(() => (data?.items ?? []).filter(Boolean), [data]);
+  const meta = data?.meta ?? null;
+  const terakhir = Math.max(1, Number(meta?.terakhir ?? meta?.last_page ?? 1));
+  const halamanAktif = Math.max(1, Number(meta?.halaman ?? meta?.page ?? page));
+  const total = Number(meta?.total ?? riwayat.length) || 0;
+  const hasFilter = Boolean(q.trim() || status);
+  const hasBatal = riwayat.some((item) => item.bisa_dibatalkan);
+
+  const ubahHalaman = (delta) => {
+    setPage((sebelumnya) => Math.min(Math.max(sebelumnya + delta, 1), terakhir));
+  };
+
+  const batal = async (id) => {
+    if (batalPendingId) return;
+
+    setBatalPendingId(id);
+    setBatalError("");
+
+    try {
+      const payload = await batalLamaran(id);
+      setNotice(payload?.message ?? "Lamaran dibatalkan.");
+      reload();
+    } catch (err) {
+      setBatalError(parseValidationError(err).message);
+    } finally {
+      setBatalPendingId(null);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[11px] font-bold tracking-[0.14em] text-moss/70 uppercase">
+            Area siswa
+          </p>
+          <h1 className="mt-1 text-[1.7rem] leading-tight font-extrabold tracking-[-0.03em] text-ink">
+            Riwayat lamaran
+          </h1>
+          <p className="mt-1.5 text-[13px] text-moss">
+            {loading
+              ? "Memuat riwayat lamaran..."
+              : `${total} pendaftaran${hasFilter ? " (sesuai filter)" : ""}.`}
+          </p>
+        </div>
+      </div>
+
+      <ToastNotice message={notice} onClose={() => setNotice("")} />
+
+      <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+        <div className="relative flex-1">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-moss/70"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={q}
+            onChange={(event) => {
+              setQ(event.target.value);
+              setPage(1);
+            }}
+            placeholder="Cari posisi lowongan..."
+            aria-label="Cari riwayat lamaran"
+            className={`${inputClass} pr-4 pl-10`}
+          />
+        </div>
+
+        <SelectMenu
+          value={status}
+          onChange={(value) => {
+            setStatus(value);
+            setPage(1);
+          }}
+          options={riwayatStatusOptions}
+          ariaLabel="Filter status lamaran"
+          className="lg:w-[190px]"
+        />
+
+        <SelectMenu
+          value={urutan}
+          onChange={setUrutan}
+          options={urutanOptions}
+          ariaLabel="Urutkan riwayat lamaran"
+          className="lg:w-[190px]"
+        />
+
+        <FooterButton disabled={hasFilter} onClick={() => {
+          setQ("");
+          setStatus("");
+          setPage(1);
+        }}>
+          <X className="size-3.5" aria-hidden="true" />
+          Reset filter
+        </FooterButton>
+      </div>
+
+      {batalError && (
+        <div className="rounded-2xl border border-red-600/15 bg-red-50 px-4 py-3">
+          <p className="flex items-start gap-2 text-[12.5px] leading-relaxed font-semibold text-red-800">
+            <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            {batalError}
+          </p>
+        </div>
+      )}
+
+      {loading ? (
+        <Skeleton />
+      ) : error ? (
+        <div className="rounded-2xl border border-amber-700/15 bg-amber-50 px-5 py-6 text-center">
+          <CircleAlert className="mx-auto size-6 text-amber-700" aria-hidden="true" />
+          <p className="mt-2 text-[13.5px] font-extrabold text-amber-900">
+            Riwayat lamaran gagal dimuat
+          </p>
+          <p className="mt-1 text-[12.5px] leading-relaxed text-amber-800">
+            {error?.response?.data?.message ??
+              "Periksa koneksi ke server lalu coba lagi."}
+          </p>
+          <button
+            type="button"
+            onClick={reload}
+            className="mt-3 rounded-full border border-amber-700/20 bg-white px-4 py-2 text-[12px] font-bold text-amber-900"
+          >
+            Coba lagi
+          </button>
+        </div>
+      ) : riwayat.length === 0 ? (
+        <EmptyState
+          title={hasFilter ? "Belum ada riwayat yang cocok" : "Belum ada riwayat lamaran"}
+          description={
+            hasFilter
+              ? "Coba ubah kata kunci atau filter status."
+              : "Riwayat lamaran akan muncul disini setelah Anda mengirimkan lamaran magang."
+          }
+        />
+      ) : (
+        <div className="space-y-3">
+          {riwayat.map((item) => {
+            const tone = riwayatStatusTones[item.status] ?? "neutral";
+            const label = item.status_label ?? riwayatStatusLabel[item.status] ?? item.status ?? "—";
+            const perusahaan = item.lowongan?.perusahaan ?? "—";
+            const posisi = item.lowongan?.posisi ?? "Lowongan magang";
+            const isPending = batalPendingId === item.id;
+
+            return (
+              <article
+                key={item.id}
+                className="flex items-start justify-between gap-3 rounded-[22px] border border-ink/5 bg-white/70 p-4"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-[13px] font-extrabold text-ink truncate">{posisi}</h3>
+                    <StatusPill tone={tone}>{label}</StatusPill>
+                  </div>
+                  <p className="mt-1 text-[12px] font-semibold text-moss">{perusahaan}</p>
+                  <p className="mt-1.5 text-[11.5px] text-moss">
+                    Dikirim {formatWaktu(item.tanggal_daftar)}
+                  </p>
+                  {item.catatan && (
+                    <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/80 italic">
+                      {item.catatan}
+                    </p>
+                  )}
+                  <p className="mt-1.5 text-[10.5px] text-moss/70 uppercase tracking-wide">
+                    Diperbarui {formatWaktu(item.diperbarui)}
+                  </p>
+                </div>
+
+                {item.bisa_dibatalkan && (
+                  <button
+                    type="button"
+                    onClick={() => batal(item.id)}
+                    disabled={isPending}
+                    className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-red-600/20 bg-red-50 px-3.5 py-1.5 text-[11.5px] font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <Undo2 className="size-3" aria-hidden="true" />
+                    {isPending ? "Membatalkan..." : "Batalkan"}
+                  </button>
+                )}
+
+                <Link
+                  to={`/siswa/lamaran/${item.id}/timeline`}
+                  className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ink/5 bg-white px-3 py-1.5 text-[11.5px] font-bold text-moss transition hover:text-ink"
+                >
+                  <Clock3 className="size-3" aria-hidden="true" />
+                  Timeline
+                </Link>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {!loading && !error && riwayat.length > 0 && (
+        <div className="flex flex-col gap-3 border-t border-ink/5 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[12px] font-bold text-moss">
+            Halaman {halamanAktif} / {terakhir} · {total} item
+          </p>
+          <div className="flex items-center gap-2">
+            <FooterButton onClick={() => ubahHalaman(-1)} disabled={halamanAktif <= 1}>
+              &larr; Sebelumnya
+            </FooterButton>
+            <FooterButton onClick={() => ubahHalaman(1)} disabled={halamanAktif >= terakhir}>
+              Berikutnya &rarr;
+            </FooterButton>
+          </div>
+        </div>
+      )}
+
+      {!loading && !error && total > 0 && hasBatal && (
+        <p className="flex items-start gap-2 text-[11.5px] leading-relaxed text-moss/70">
+          <History className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          Hanya lamaran dengan status “Menunggu verifikasi” yang bisa dibatalkan.
+        </p>
+      )}
+    </div>
+  );
+}
