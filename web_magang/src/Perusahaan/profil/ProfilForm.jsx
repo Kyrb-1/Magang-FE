@@ -253,7 +253,6 @@ export default function ProfilForm({ profil, onSaved, onLogoUploaded }) {
         error={fieldErrors.deskripsi}
         hint="Ceritakan singkat tentang perusahaan agar pelamar mengenal Anda."
       />
-
       <div className="flex items-center justify-end gap-2 border-t border-ink/5 pt-4">
         <button
           type="submit"

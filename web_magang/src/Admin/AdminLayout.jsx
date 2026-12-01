@@ -12,6 +12,7 @@ export default function AdminLayout({ children }) {
       navItems={adminNavItems}
       areaLabel="Dasbor admin"
       roleLabel={roleLabel}
+      profilTo="/admin/profil"
       fallbackName="Administrator"
     >
       {children}

@@ -140,7 +140,6 @@ export default function SiswaFormDrawer({ siswaId, onClose, onSaved, onFotoUploa
       setSaving(false);
     }
   };
-
   const preview = remoteFoto;
 
   return (

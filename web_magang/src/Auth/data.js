@@ -32,4 +32,14 @@ export const authPanels = {
       "Terhubung kembali dengan mentor dan tim perekrut Anda.",
     ],
   },
+  lupaSandi: {
+    title: "Kembalikan akses akun Anda dengan aman.",
+    description:
+      "Masukkan email terdaftar. Kami akan mengirim kode verifikasi untuk membuat kata sandi baru.",
+    benefits: [
+      "Kode verifikasi hanya berlaku untuk akun Anda.",
+      "Kata sandi baru langsung aktif setelah diverifikasi.",
+      "Berlaku untuk akun peserta, perusahaan, dan admin.",
+    ],
+  },
 };

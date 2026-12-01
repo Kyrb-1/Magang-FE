@@ -1,4 +1,4 @@
-import { Bell, Briefcase, FileText, History, LayoutDashboard, UserRound } from "lucide-react";
+import { Bell, Briefcase, FileText, History, LayoutDashboard } from "lucide-react";
 
 export const pesertaNavItems = [
   {
@@ -16,11 +16,6 @@ export const pesertaNavItems = [
     label: "Dokumen",
     to: "/siswa/dokumen",
     icon: FileText,
-  },
-  {
-    label: "Profil",
-    to: "/siswa/profil",
-    icon: UserRound,
   },
   {
     label: "Riwayat lamaran",

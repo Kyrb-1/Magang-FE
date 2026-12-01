@@ -29,6 +29,7 @@ export default function PerusahaanLayout({ children }) {
       navItems={perusahaanNavItems}
       areaLabel="Dasbor perusahaan"
       roleLabel="Perusahaan"
+      profilTo="/perusahaan/profil"
       fallbackName="Perusahaan"
       avatarUrl={avatarUrl}
     >

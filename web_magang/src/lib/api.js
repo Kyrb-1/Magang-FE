@@ -1,7 +1,14 @@
 import axios from "axios";
 import { clearSession, getSession } from "./session";
 
-const PUBLIC_ENDPOINTS = ["/login", "/register", "/admin/login", "/admin/verify-otp"];
+const PUBLIC_ENDPOINTS = [
+  "/login",
+  "/register",
+  "/admin/login",
+  "/admin/verify-otp",
+  "/forgot-password",
+  "/reset-password",
+];
 
 const isPublicEndpoint = (url = "") => PUBLIC_ENDPOINTS.some((path) => url.startsWith(path));
 

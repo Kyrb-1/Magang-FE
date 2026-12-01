@@ -86,7 +86,7 @@ export default function PendaftaranPage() {
                 : `${ringkasan.total} pendaftaran tercatat di sistem.`}
           </p>
         </div>
-      </div>
+      </div>  
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard

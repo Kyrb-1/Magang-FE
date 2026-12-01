@@ -273,6 +273,15 @@ export default function LoginPage() {
               error={errors.password}
             />
 
+            <div className="flex justify-end">
+              <Link
+                to="/lupa-sandi"
+                className="text-[12px] font-bold text-emerald-800 underline decoration-emerald-700/30 underline-offset-4 transition hover:decoration-emerald-700"
+              >
+                Lupa kata sandi?
+              </Link>
+            </div>
+
             <PrimaryButton pending={pending}>Masuk</PrimaryButton>
           </form>
 

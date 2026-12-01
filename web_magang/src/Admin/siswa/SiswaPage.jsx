@@ -231,7 +231,6 @@ export default function SiswaPage() {
           </div>
         )}
       </Panel>
-
       {editingId !== null && (
         <SiswaFormDrawer
           siswaId={editingId}

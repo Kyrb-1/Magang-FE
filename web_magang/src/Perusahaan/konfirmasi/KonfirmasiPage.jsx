@@ -249,7 +249,7 @@ export default function KonfirmasiPage() {
           )}
         </div>
 
-        {!loading && !error && total > 0 && (
+        {!loading && !error && total > 0 && (    
           <div className="mt-4 flex flex-col gap-3 border-t border-ink/5 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[12px] font-semibold text-moss">
               Menampilkan {firstRow}–{lastRow} dari {total} lamaran

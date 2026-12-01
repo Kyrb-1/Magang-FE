@@ -105,3 +105,43 @@ export function validateOtp(value) {
 
   return {};
 }
+
+export function validateForgotPassword(values) {
+  const errors = {};
+  const email = (values.email ?? "").trim();
+
+  if (!email) {
+    errors.email = "Email wajib diisi.";
+  } else if (!isEmailValid(email)) {
+    errors.email = "Format email belum benar. Contoh: nama@kampus.ac.id.";
+  }
+
+  return errors;
+}
+
+export function validateResetPassword(values) {
+  const errors = {};
+  const code = (values.otpCode ?? "").trim();
+
+  if (!code) {
+    errors.otpCode = "Kode verifikasi wajib diisi.";
+  } else if (!/^\d{6}$/.test(code)) {
+    errors.otpCode = "Kode verifikasi terdiri dari 6 digit angka.";
+  }
+
+  if (!values.password) {
+    errors.password = "Kata sandi baru wajib diisi.";
+  } else if (values.password.length < 8) {
+    errors.password = "Kata sandi baru minimal 8 karakter.";
+  } else if (!isPasswordValid(values.password)) {
+    errors.password = "Gunakan kombinasi huruf dan angka.";
+  }
+
+  if (!values.confirmPassword) {
+    errors.confirmPassword = "Ulangi kata sandi baru Anda.";
+  } else if (values.confirmPassword !== values.password) {
+    errors.confirmPassword = "Kata sandi baru belum sama.";
+  }
+
+  return errors;
+}

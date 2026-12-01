@@ -125,9 +125,6 @@ export default function DokumenCard({ item, dokumen, onChanged, onHapus }) {
                 </p>
               </div>
             </div>
-
-            
-
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"

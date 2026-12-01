@@ -1,4 +1,4 @@
-import { Briefcase, ClipboardList, GraduationCap, LayoutDashboard, UserRound } from "lucide-react";
+import { Briefcase, ClipboardList, GraduationCap, LayoutDashboard } from "lucide-react";
 
 export const roleLabels = {
   admin: "Administrator",
@@ -27,10 +27,5 @@ export const adminNavItems = [
     label: "Pendaftaran",
     to: "/admin/pendaftaran",
     icon: ClipboardList,
-  },
-  {
-    label: "Profil",
-    to: "/admin/profil",
-    icon: UserRound,
   },
 ];

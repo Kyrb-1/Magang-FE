@@ -83,8 +83,7 @@ export default function KonfirmasiTable({ items, loading, hasFilter, tampilkan }
                       </p>
                     </div>
                   </div>
-                </td>
-
+                </td>``
                 <td className={cellClass}>
                   <p className="max-w-[220px] truncate text-[12.5px] font-bold text-ink">
                     {lamaran.lowongan?.posisi ?? "Lowongan tidak tersedia"}

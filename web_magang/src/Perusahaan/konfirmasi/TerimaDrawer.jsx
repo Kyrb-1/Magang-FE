@@ -65,7 +65,7 @@ export default function TerimaDrawer({ lamaranId, onClose, onSaved }) {
       }
     } finally {
       setSaving(false);
-    }
+    }         
   };
 
   return (

@@ -339,7 +339,6 @@ export default function VerifikasiDetailPage() {
                 </p>
               </div>
             )}
-
             {dibatalkan ? (
               <div className="mt-4">
                 <InlineError message="Lamaran ini sudah dibatalkan siswa, sehingga keputusan verifikasi tidak dapat diubah." />

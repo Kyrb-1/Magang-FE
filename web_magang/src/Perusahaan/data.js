@@ -1,6 +1,5 @@
 import {
   Briefcase,
-  Building2,
   CheckCircle2,
   ClipboardList,
   FileCheck2,
@@ -33,10 +32,5 @@ export const perusahaanNavItems = [
     label: "Konfirmasi",
     to: "/perusahaan/konfirmasi",
     icon: CheckCircle2,
-  },
-  {
-    label: "Profil",
-    to: "/perusahaan/profil",
-    icon: Building2,
   },
 ];

@@ -49,45 +49,55 @@ export default function Navbar() {
             onClick={() => setMenuOpen((current) => !current)}
             aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
             aria-expanded={menuOpen}
-            className="grid size-10 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink lg:hidden"
+            className="grid size-10 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink transition duration-200 active:scale-95 lg:hidden"
           >
             {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
         </div>
       </div>
 
-      {menuOpen && (
-        <div className="border-b border-ink/10 bg-cream px-5 pt-2 pb-6 lg:hidden">
-          <nav className="flex flex-col" aria-label="Navigasi seluler">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="rounded-xl px-3 py-3 text-sm font-semibold text-ink transition hover:bg-white"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
+      <div
+        inert={!menuOpen}
+        aria-hidden={!menuOpen}
+        className={`grid overflow-hidden border-b border-ink/10 bg-cream transition-all duration-300 ease-out lg:hidden ${
+          menuOpen
+            ? "grid-rows-[1fr] opacity-100"
+            : "pointer-events-none grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="min-h-0">
+          <div className="px-5 pt-2 pb-6">
+            <nav className="flex flex-col" aria-label="Navigasi seluler">
+              {navLinks.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-xl px-3 py-3 text-sm font-semibold text-ink transition hover:bg-white"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
 
-          <Link
-            to="/masuk"
-            onClick={() => setMenuOpen(false)}
-            className="mt-3 flex items-center justify-center gap-2 rounded-full border border-ink/10 bg-white/70 px-4 py-3 text-sm font-bold text-ink"
-          >
-            Masuk ke akun
-          </Link>
-          <Link
-            to="/daftar"
-            onClick={() => setMenuOpen(false)}
-            className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-forest px-4 py-3 text-sm font-bold text-white"
-          >
-            Daftar gratis
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+            <Link
+              to="/masuk"
+              onClick={() => setMenuOpen(false)}
+              className="mt-3 flex items-center justify-center gap-2 rounded-full border border-ink/10 bg-white/70 px-4 py-3 text-sm font-bold text-ink"
+            >
+              Masuk ke akun
+            </Link>
+            <Link
+              to="/daftar"
+              onClick={() => setMenuOpen(false)}
+              className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-forest px-4 py-3 text-sm font-bold text-white"
+            >
+              Daftar gratis
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
-      )}
+      </div>
     </header>
   );
 }

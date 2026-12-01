@@ -180,7 +180,7 @@ export default function LowonganCard({ lowongan }) {
             {labelHariTersisa(lowongan.batas_pendaftaran, status)}
           </span>
         </div>
-        
+      
         <Link
           to={detailUrl}
           className="relative z-20 mt-3 inline-flex items-center gap-1 text-[11.5px] font-bold text-emerald-800 underline-offset-2 pointer-events-auto hover:underline"

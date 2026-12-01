@@ -4,6 +4,8 @@ import { normalizePhone } from "./validation";
 
 const ADMIN_LOGIN_ENDPOINT = "/admin/login";
 const ADMIN_VERIFY_ENDPOINT = "/admin/verify-otp";
+const FORGOT_PASSWORD_ENDPOINT = "/forgot-password";
+const RESET_PASSWORD_ENDPOINT = "/reset-password";
 
 const SERVER_FIELD_MAP = {
   name: "name",
@@ -93,6 +95,25 @@ export function isAdminAuthRejected(error) {
   const status = error?.response?.status;
 
   return status === 401 || status === 403 || status === 404;
+}
+
+export async function mintaResetPassword({ email }) {
+  const { data } = await api.post(FORGOT_PASSWORD_ENDPOINT, {
+    email: email.trim(),
+  });
+
+  return data;
+}
+
+export async function resetPassword({ email, otpCode, password, confirmPassword }) {
+  const { data } = await api.post(RESET_PASSWORD_ENDPOINT, {
+    email: email.trim(),
+    otp_code: otpCode.trim(),
+    password,
+    password_confirmation: confirmPassword,
+  });
+
+  return data;
 }
 
 export async function logoutAccount() {

@@ -142,6 +142,7 @@ export default function LowonganTable({
                         : sisa === 0
                           ? "Ditutup hari ini"
                           : "Sudah lewat"}
+
                   </p>
                 </td>
                 <td className={cellClass}>

@@ -6,6 +6,7 @@ import AdminPendaftaranPage from "./Admin/pendaftaran/PendaftaranPage";
 import AdminProfilPage from "./Admin/profil/ProfilPage";
 import SiswaPage from "./Admin/siswa/SiswaPage";
 import LoginPage from "./Auth/LoginPage";
+import ForgotPasswordPage from "./Auth/ForgotPasswordPage";
 import RegisterPage from "./Auth/RegisterPage";
 import LandingPage from "./Landing/Landing_page";
 import PesertaRoute from "./Peserta/PesertaRoute";
@@ -50,6 +51,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/masuk" element={<LoginPage />} />
+        <Route path="/lupa-sandi" element={<ForgotPasswordPage />} />
         <Route path="/daftar" element={<RegisterPage />} />
         <Route path="/siswa" element={<PesertaRoute />}>
           <Route index element={<PesertaDashboardPage />} />

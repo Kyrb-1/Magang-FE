@@ -122,7 +122,7 @@ export default function ProfilPage() {
               </>
             )}
           </Panel>
-
+          
           <div className="space-y-5">
             <Panel
               title="Ubah email"

@@ -191,7 +191,7 @@ export default function PendaftaranPage() {
             </div>
           )}
 
-            <Panel
+          <Panel
             title="Daftar pendaftar"
             description="Pilih lowongan untuk melihat pelamar yang masuk beserta statusnya."
           >
@@ -261,7 +261,6 @@ export default function PendaftaranPage() {
                 <PendaftarTable items={items} loading={loading} hasFilter={hasFilter} />
               )}
             </div>
-
             {!loading && !error && total > 0 && (
               <div className="mt-4 flex flex-col gap-3 border-t border-ink/5 pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-[12px] font-semibold text-moss">
