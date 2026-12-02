@@ -1,5 +1,4 @@
 import api from "../../lib/api";
-import { listLowongan } from "../lowongan/api";
 
 const ENDPOINT = "/perusahaan/konfirmasi";
 
@@ -46,18 +45,6 @@ export async function tolakLamaran(id, alasan) {
   const { data } = await api.patch(`${ENDPOINT}/${id}/tolak`, { alasan });
 
   return data;
-}
-
-export async function listOpsiLowongan() {
-  const first = await listLowongan({ perPage: 50, page: 1 });
-  const items = [...first.items];
-
-  for (let page = 2; page <= first.meta.lastPage; page += 1) {
-    const next = await listLowongan({ perPage: 50, page });
-    items.push(...next.items);
-  }
-
-  return { items, total: first.meta.total };
 }
 
 function readMeta(meta, page, perPage, jumlahItem) {

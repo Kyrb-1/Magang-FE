@@ -2,7 +2,7 @@ export const roleOptions = [
   {
     value: "peserta",
     label: "Pelamar magang",
-    description: "Mahasiswa atau pencari tempat magang",
+    description: "Siswa sekolah atau pencari tempat magang",
   },
   {
     value: "pembimbing",
@@ -15,7 +15,7 @@ export const authPanels = {
   register: {
     title: "Satu akun untuk memulai perjalanan magang Anda.",
     description:
-      "Bergabung bersama 4.800+ mahasiswa dan 1.200+ perusahaan yang telah memakai RuangMagang.",
+      "Bergabung bersama 4.800+ siswa sekolah dan 1.200+ perusahaan yang telah memakai RuangMagang.",
     benefits: [
       "Lamaran terkirim langsung kepada perekrut yang membuka lowongan.",
       "Status setiap lamaran dipantau dari satu dasbor.",

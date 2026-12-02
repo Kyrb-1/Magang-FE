@@ -15,9 +15,11 @@ import useApiResource from "../../hooks/useApiResource";
 import useDebouncedValue from "../../hooks/useDebouncedValue";
 import usePageTitle from "../../hooks/usePageTitle";
 import { perPageOptions } from "../../lib/options";
+import { bacaJudulLowongan } from "../lowongan/judul";
+import useOpsiLowongan from "../lowongan/useOpsiLowongan";
 import { ErrorPanel } from "../verifikasi/Feedback";
 import KonfirmasiTable from "./KonfirmasiTable";
-import { listKonfirmasi, listOpsiLowongan } from "./api";
+import { listKonfirmasi } from "./api";
 import { tampilkanOptions } from "./constants";
 
 const inputClass =
@@ -40,21 +42,16 @@ export default function KonfirmasiPage() {
 
   const kataKunci = useDebouncedValue(q.trim(), 350);
 
-  const fetchOpsi = useCallback(() => listOpsiLowongan(), []);
-  const opsiResource = useApiResource(fetchOpsi, {
-    key: "perusahaan:konfirmasi:lowongan",
-  });
-
-  const opsiLowongan = useMemo(() => opsiResource.data?.items ?? [], [opsiResource.data]);
+  const opsiResource = useOpsiLowongan();
   const lowonganOptions = useMemo(
     () => [
       { value: "", label: "Semua lowongan" },
-      ...opsiLowongan.map((item) => ({
+      ...opsiResource.items.map((item) => ({
         value: String(item.id),
-        label: item.posisi ?? item.judul,
+        label: bacaJudulLowongan(item),
       })),
     ],
-    [opsiLowongan],
+    [opsiResource.items],
   );
 
   const fetchKonfirmasi = useCallback(
@@ -245,6 +242,7 @@ export default function KonfirmasiPage() {
               loading={loading}
               hasFilter={hasSearch}
               tampilkan={tampilkan}
+              judulMap={opsiResource.judulMap}
             />
           )}
         </div>

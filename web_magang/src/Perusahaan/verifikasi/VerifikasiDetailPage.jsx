@@ -15,6 +15,8 @@ import StatusPill from "../../components/ui/StatusPill";
 import useApiResource from "../../hooks/useApiResource";
 import usePageTitle from "../../hooks/usePageTitle";
 import { parseValidationError } from "../../lib/validationError";
+import { cariJudulLowongan } from "../lowongan/judul";
+import useOpsiLowongan from "../lowongan/useOpsiLowongan";
 import { readStatusPendaftar } from "../pendaftaran/constants";
 import AlasanDialog from "./AlasanDialog";
 import DokumenPreviewDialog from "./DokumenPreviewDialog";
@@ -94,6 +96,7 @@ export default function VerifikasiDetailPage() {
   const riwayatResource = useApiResource(fetchRiwayat, {
     key: `perusahaan:verifikasi:riwayat:${id}`,
   });
+  const opsiLowongan = useOpsiLowongan();
 
   const [notice, setNotice] = useState("");
   const [actionError, setActionError] = useState("");
@@ -106,6 +109,7 @@ export default function VerifikasiDetailPage() {
 
   const detail = detailResource.data;
   const siswa = detail?.siswa;
+  const judulLowongan = cariJudulLowongan(opsiLowongan.judulMap, detail?.lowongan);
   const dokumen = detail?.dokumen ?? [];
   const dokumenAda = dokumen.filter((item) => item.ada);
   const jumlahDokumen = dokumenAda.length;
@@ -245,7 +249,7 @@ export default function VerifikasiDetailPage() {
           </h1>
           <p className="mt-1.5 text-[13px] text-moss">
             {detail
-              ? `${detail.lowongan?.posisi ?? "Lowongan"} • ${namaPelamar}`
+              ? `${judulLowongan || "Lowongan"} • ${namaPelamar}`
               : "Memuat data lamaran..."}
           </p>
         </div>
@@ -283,7 +287,7 @@ export default function VerifikasiDetailPage() {
                 </span>
                 <div className="min-w-0">
                   <h2 className="text-[15px] font-extrabold tracking-tight text-ink">
-                    {detail.lowongan?.posisi ?? "Lowongan magang"}
+                    {judulLowongan || "Lowongan magang"}
                   </h2>
                   <p className="mt-0.5 text-[12.5px] font-semibold text-moss">
                     {namaPelamar}

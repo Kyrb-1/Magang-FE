@@ -35,7 +35,7 @@ export function validateRegister(values) {
   if (!values.email.trim()) {
     errors.email = "Email wajib diisi.";
   } else if (!isEmailValid(values.email)) {
-    errors.email = "Format email belum benar. Contoh: nama@kampus.ac.id.";
+    errors.email = "Format email belum benar. Contoh: nama@sekolah.id.";
   }
 
   if (!values.username.trim()) {
@@ -79,7 +79,7 @@ export function validateLogin(values) {
     errors.identity = "Email atau username wajib diisi.";
   } else if (identity.includes("@")) {
     if (!isEmailValid(identity)) {
-      errors.identity = "Format email belum benar. Contoh: nama@kampus.ac.id.";
+      errors.identity = "Format email belum benar. Contoh: nama@sekolah.id.";
     }
   } else if (!USERNAME_PATTERN.test(identity)) {
     errors.identity = "Username 3–50 karakter tanpa spasi.";
@@ -113,7 +113,7 @@ export function validateForgotPassword(values) {
   if (!email) {
     errors.email = "Email wajib diisi.";
   } else if (!isEmailValid(email)) {
-    errors.email = "Format email belum benar. Contoh: nama@kampus.ac.id.";
+    errors.email = "Format email belum benar. Contoh: nama@sekolah.id.";
   }
 
   return errors;

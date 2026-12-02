@@ -159,7 +159,6 @@ export default function DashboardPage() {
               </ul>
             )}
           </Panel>
-
         </div>
 
         <div className="space-y-5">

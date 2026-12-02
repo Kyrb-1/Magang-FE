@@ -1,105 +1,92 @@
-import { Bookmark, Check, MapPin } from "lucide-react";
-import { featuredJob } from "../data";
+import {
+  BriefcaseBusiness,
+  CalendarDays,
+  ClipboardList,
+  Info,
+  MapPin,
+  Wallet,
+} from "lucide-react";
+
+const selectionTips = [
+  {
+    title: "Bidang",
+    description: "Pilih pekerjaan yang sesuai minat dan keterampilan.",
+    icon: BriefcaseBusiness,
+  },
+  {
+    title: "Lokasi",
+    description: "Pertimbangkan jarak, pilihan hybrid, atau kerja jarak jauh.",
+    icon: MapPin,
+  },
+  {
+    title: "Durasi",
+    description: "Pastikan masa magang cocok dengan rencana sekolah.",
+    icon: CalendarDays,
+  },
+  {
+    title: "Jadwal dan uang saku",
+    description: "Periksa waktu kerja dan tunjangan yang ditawarkan.",
+    icon: Wallet,
+  },
+];
 
 export default function HeroPreview() {
   return (
-    <div className="relative mx-auto w-full max-w-[400px] lg:mr-0 lg:ml-auto lg:max-w-[410px]">
-      <div className="relative rounded-2xl border border-ink/10 bg-white p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="grid size-11 place-items-center rounded-lg bg-forest text-sm font-bold text-white">
-              {featuredJob.initial}
-            </div>
+    <aside
+      aria-label="Panduan memilih lowongan magang"
+      className="mx-auto w-full max-w-[410px] lg:mr-0 lg:ml-auto"
+    >
+      <div className="overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_24px_60px_-42px_rgba(10,28,19,0.45)]">
+        <div className="h-1 bg-forest" aria-hidden="true" />
+        <div className="border-b border-ink/5 bg-cream/60 px-6 py-6 sm:px-8">
+          <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[13px] leading-tight font-bold">{featuredJob.company}</p>
-              <p className="mt-0.5 flex items-center gap-1 text-[11px] text-moss">
-                <MapPin className="size-3" aria-hidden="true" />
-                {featuredJob.location}
+              <p className="text-[10px] font-semibold tracking-[0.14em] text-moss uppercase">
+                Sebelum melamar
               </p>
+              <h2 className="mt-3 max-w-[18rem] text-[1.65rem] leading-tight font-bold tracking-tight">
+                Pilih magang yang cocok untukmu.
+              </h2>
             </div>
+            <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-forest text-white">
+              <ClipboardList className="size-5" aria-hidden="true" />
+            </span>
           </div>
-          <span className="grid size-8 place-items-center rounded-lg bg-cream text-moss">
-            <Bookmark className="size-4" aria-hidden="true" />
-          </span>
+          <p className="mt-2 text-[13px] leading-relaxed text-moss">
+            Luangkan waktu untuk memeriksa beberapa hal berikut.
+          </p>
         </div>
 
-        <div className="mt-5">
-          <div className="flex items-center gap-2">
-            <span className="rounded-md bg-cream-deep px-2 py-0.5 text-[10px] font-bold tracking-wider text-forest uppercase">
-              Dibuka
-            </span>
-            <span className="text-[10px] font-bold tracking-wider text-moss/70 uppercase">
-              {featuredJob.category}
-            </span>
-          </div>
-          <h3 className="mt-2 text-xl leading-tight font-extrabold tracking-tight">
-            Frontend Engineer
-            <br />
-            Intern
-          </h3>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {featuredJob.tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-md bg-cream px-2.5 py-1 text-[10.5px] font-semibold text-moss"
+        <div className="px-6 pb-6 sm:px-8 sm:pb-8">
+          <ol className="mt-5">
+            {selectionTips.map((tip) => {
+              const Icon = tip.icon;
+
+              return (
+              <li
+                key={tip.title}
+                className="grid grid-cols-[36px_1fr] gap-3 border-t border-ink/10 py-4 first:border-t-0"
               >
-                {tag}
-              </span>
-            ))}
-          </div>
-        </div>
+                <span className="grid size-9 place-items-center rounded-xl bg-cream text-forest">
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 className="text-[13px] font-bold">{tip.title}</h3>
+                  <p className="mt-1 text-[12px] leading-relaxed text-moss">
+                    {tip.description}
+                  </p>
+                </div>
+              </li>
+              );
+            })}
+          </ol>
 
-        <div className="mt-4 flex items-center justify-between rounded-xl border border-ink/10 bg-white px-4 py-3">
-          <div>
-            <p className="text-[9.5px] font-semibold tracking-[0.12em] text-moss/70 uppercase">
-              Uang saku
-            </p>
-            <p className="mt-0.5 text-[13.5px] font-extrabold">
-              {featuredJob.pay}
-              <span className="font-medium text-moss">/bln</span>
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-cream px-2.5 py-1 text-[10px] font-bold text-forest">
-            <span className="size-1.5 rounded-full bg-leaf" />
-            {featuredJob.close}
-          </span>
-        </div>
-
-        <div className="mt-3 rounded-lg bg-forest py-2.5 text-center text-sm font-bold text-white">
-          Lamar sekarang
-        </div>
-      </div>
-
-      <div className="mt-3 flex items-center gap-2 rounded-xl border border-ink/10 bg-white px-3 py-2">
-        <span className="grid size-6 place-items-center rounded-md bg-cream-deep text-forest">
-          <Check className="size-3.5" aria-hidden="true" />
-        </span>
-        <span className="text-[11px] font-bold">Lamaran terkirim</span>
-      </div>
-
-      <div className="mt-2 flex items-center gap-3 rounded-xl border border-ink/10 bg-white px-3.5 py-2.5">
-        <span className="grid size-9 place-items-center rounded-full bg-cream-deep text-[10.5px] font-bold text-forest">
-          DP
-        </span>
-        <div>
-          <p className="text-[9px] font-semibold tracking-[0.12em] text-moss/70 uppercase">
-            Mentor Anda
-          </p>
-          <p className="text-[11.5px] font-bold">Kak Dinda · siap membantu</p>
-        </div>
-        <span className="ml-1 size-2 rounded-full bg-emerald-500" />
-      </div>
-
-      <div className="mt-2 flex items-center justify-between rounded-xl border border-ink/10 bg-cream px-3.5 py-2">
-        <div className="flex items-center gap-2">
-          <p className="text-base leading-none font-extrabold text-forest">92%</p>
-          <p className="mt-1 text-[7.5px] leading-tight font-bold tracking-wide text-forest/80 uppercase">
-            lolos
-            <br />
-            seleksi
+          <p className="flex gap-2 border-t border-ink/10 pt-4 text-[11px] leading-relaxed text-moss">
+            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            Informasi lengkap tersedia di detail setiap lowongan.
           </p>
         </div>
       </div>
-    </div>
+    </aside>
   );
 }

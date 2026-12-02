@@ -6,9 +6,9 @@ export const navLinks = [
 
 export const stats = [
   { value: "1.200+", label: "perusahaan mitra aktif" },
-  { value: "4.800+", label: "mahasiswa telah bergabung" },
+  { value: "4.800+", label: "siswa sekolah telah bergabung" },
   { value: "92%", label: "menerima panggilan wawancara" },
-  { value: "4,9/5", label: "rating dari mahasiswa" },
+  { value: "4,9/5", label: "rating dari siswa sekolah" },
 ];
 
 export const heroAvatars = [
@@ -131,7 +131,7 @@ export const workModes = ["Remote", "Hybrid", "On-site"];
 
 export const footerLinks = [
   {
-    title: "Untuk mahasiswa",
+    title: "Untuk siswa sekolah",
     links: ["Cari lowongan", "Karier & CV", "Persiapan wawancara"],
   },
   {

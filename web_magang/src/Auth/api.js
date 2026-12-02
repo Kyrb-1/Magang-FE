@@ -15,6 +15,7 @@ const SERVER_FIELD_MAP = {
   role: "role",
   password: "password",
   password_confirmation: "confirmPassword",
+  otp: "otpCode",
   otp_code: "otpCode",
 };
 
@@ -108,7 +109,7 @@ export async function mintaResetPassword({ email }) {
 export async function resetPassword({ email, otpCode, password, confirmPassword }) {
   const { data } = await api.post(RESET_PASSWORD_ENDPOINT, {
     email: email.trim(),
-    otp_code: otpCode.trim(),
+    otp: otpCode.trim(),
     password,
     password_confirmation: confirmPassword,
   });

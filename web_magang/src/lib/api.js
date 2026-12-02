@@ -8,6 +8,7 @@ const PUBLIC_ENDPOINTS = [
   "/admin/verify-otp",
   "/forgot-password",
   "/reset-password",
+  "/lowongan/publik",
 ];
 
 const isPublicEndpoint = (url = "") => PUBLIC_ENDPOINTS.some((path) => url.startsWith(path));

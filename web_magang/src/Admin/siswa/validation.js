@@ -17,7 +17,7 @@ export function validateSiswa(values) {
   });
 
   if (values.email.trim() && !isEmailValid(values.email)) {
-    errors.email = "Format email belum benar. Contoh: nama@kampus.ac.id.";
+    errors.email = "Format email belum benar. Contoh: nama@sekolah.id.";
   }
 
   if (values.username.trim() && !isUsernameValid(values.username)) {

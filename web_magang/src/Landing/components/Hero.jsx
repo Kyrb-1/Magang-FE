@@ -68,7 +68,7 @@ export default function Hero() {
                   ))}
                 </div>
                 <p className="text-xs leading-snug text-moss">
-                  <span className="font-bold text-ink">4.800+ mahasiswa</span> telah memulai
+                  <span className="font-bold text-ink">4.800+ siswa sekolah</span> telah memulai
                   <br className="hidden sm:block" /> tahun ini. Kapan giliran Anda?
                 </p>
               </div>

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import EmptyState from "../../components/ui/EmptyState";
 import StatusPill from "../../components/ui/StatusPill";
 import { formatWaktu } from "../../lib/format";
+import { cariJudulLowongan } from "../lowongan/judul";
 import { daftarKurang, readKesiapan } from "./constants";
 
 const cellClass = "border-y border-ink/5 bg-white/70 px-4 py-3";
@@ -21,7 +22,7 @@ function initialOf(nama) {
   return (nama ?? "?").charAt(0).toUpperCase();
 }
 
-export default function KonfirmasiTable({ items, loading, hasFilter, tampilkan }) {
+export default function KonfirmasiTable({ items, loading, hasFilter, tampilkan, judulMap }) {
   if (loading) return <TableSkeleton />;
 
   if (!items.length) {
@@ -60,6 +61,7 @@ export default function KonfirmasiTable({ items, loading, hasFilter, tampilkan }
         <tbody>
           {items.map((lamaran) => {
             const siswa = lamaran.siswa;
+            const judul = cariJudulLowongan(judulMap, lamaran.lowongan);
             const kesiapan = readKesiapan(lamaran.siap_diputuskan);
             const kurang = daftarKurang(lamaran.kurang);
 
@@ -83,10 +85,10 @@ export default function KonfirmasiTable({ items, loading, hasFilter, tampilkan }
                       </p>
                     </div>
                   </div>
-                </td>``
+                </td>
                 <td className={cellClass}>
                   <p className="max-w-[220px] truncate text-[12.5px] font-bold text-ink">
-                    {lamaran.lowongan?.posisi ?? "Lowongan tidak tersedia"}
+                    {judul || "Lowongan tidak tersedia"}
                   </p>
                 </td>
 
@@ -95,7 +97,7 @@ export default function KonfirmasiTable({ items, loading, hasFilter, tampilkan }
                     {formatWaktu(lamaran.tanggal_daftar)}
                   </p>
                 </td>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+
                 <td className={cellClass}>
                   <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-moss">
                     <FileText className="size-3.5" aria-hidden="true" />

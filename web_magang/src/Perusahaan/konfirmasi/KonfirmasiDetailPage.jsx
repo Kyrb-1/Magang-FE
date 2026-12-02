@@ -12,8 +12,10 @@ import Panel from "../../components/ui/Panel";
 import StatusPill from "../../components/ui/StatusPill";
 import useApiResource from "../../hooks/useApiResource";
 import usePageTitle from "../../hooks/usePageTitle";
-import { formatWaktu } from "../../lib/format";
+import { formatTanggal, formatWaktu } from "../../lib/format";
 import { parseValidationError } from "../../lib/validationError";
+import { cariJudulLowongan } from "../lowongan/judul";
+import useOpsiLowongan from "../lowongan/useOpsiLowongan";
 import { readStatusPendaftar } from "../pendaftaran/constants";
 import AlasanDialog from "../verifikasi/AlasanDialog";
 import DokumenPreviewDialog from "../verifikasi/DokumenPreviewDialog";
@@ -25,6 +27,15 @@ import RiwayatKeputusan from "./RiwayatKeputusan";
 import TerimaDrawer from "./TerimaDrawer";
 import { getKonfirmasi, getRiwayatKonfirmasi, tolakLamaran } from "./api";
 import { daftarKurang, readKeputusan, readKesiapan } from "./constants";
+
+function InfoItem({ label, value }) {
+  return (
+    <div>
+      <dt className="text-[10.5px] font-bold tracking-wide text-moss/70 uppercase">{label}</dt>
+      <dd className="mt-0.5 text-[12.5px] font-semibold text-ink">{value || "—"}</dd>
+    </div>
+  );
+}
 
 function DetailSkeleton() {
   return (
@@ -51,6 +62,7 @@ export default function KonfirmasiDetailPage() {
   const riwayatResource = useApiResource(fetchRiwayat, {
     key: `perusahaan:konfirmasi:riwayat:${id}`,
   });
+  const opsiLowongan = useOpsiLowongan();
 
   const [notice, setNotice] = useState("");
   const [actionError, setActionError] = useState("");
@@ -63,6 +75,7 @@ export default function KonfirmasiDetailPage() {
 
   const detail = detailResource.data;
   const siswa = detail?.siswa;
+  const judulLowongan = cariJudulLowongan(opsiLowongan.judulMap, detail?.lowongan);
   const dokumen = detail?.dokumen ?? [];
   const dokumenWajib = dokumen.filter((item) => item.wajib);
   const wajibDiterima = dokumenWajib.filter((item) => item.status === "diterima").length;
@@ -74,6 +87,7 @@ export default function KonfirmasiDetailPage() {
   const kesiapan = readKesiapan(detail?.siap_diputuskan);
   const keputusan = readKeputusan(detail?.keputusan?.keputusan, detail?.keputusan?.label);
   const namaPelamar = siswa?.data?.nama_lengkap ?? siswa?.data?.nama ?? "Pelamar";
+  const penerimaan = detail?.data_penerimaan;
 
   const segarkan = () => {
     detailResource.reload();
@@ -81,10 +95,7 @@ export default function KonfirmasiDetailPage() {
   };
 
   const handleTerimaSaved = (payload) => {
-    const nomor = payload?.data?.nomor_surat;
-    const pesan = payload?.message ?? "Siswa berhasil diterima.";
-
-    setNotice(nomor ? `${pesan} Nomor surat: ${nomor}.` : pesan);
+    setNotice(payload?.message ?? "Siswa berhasil diterima.");
     setActionError("");
     setTerimaOpen(false);
     segarkan();
@@ -156,7 +167,7 @@ export default function KonfirmasiDetailPage() {
           </h1>
           <p className="mt-1.5 text-[13px] text-moss">
             {detail
-              ? `${detail.lowongan?.posisi ?? "Lowongan"} • ${namaPelamar}`
+              ? `${judulLowongan || "Lowongan"} • ${namaPelamar}`
               : "Memuat data lamaran..."}
           </p>
         </div>
@@ -192,7 +203,7 @@ export default function KonfirmasiDetailPage() {
                 </span>
                 <div className="min-w-0">
                   <h2 className="text-[15px] font-extrabold tracking-tight text-ink">
-                    {detail.lowongan?.posisi ?? "Lowongan magang"}
+                    {judulLowongan || "Lowongan magang"}
                   </h2>
                   <p className="mt-0.5 text-[12.5px] font-semibold text-moss">
                     {namaPelamar}
@@ -326,6 +337,37 @@ export default function KonfirmasiDetailPage() {
               </div>
             )}
           </Panel>
+
+          {penerimaan && (
+            <Panel
+              title="Data penerimaan"
+              description="Data ini tersimpan bersama keputusan penerimaan dan penempatan magang."
+            >
+              <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
+                <InfoItem label="Tanggal mulai" value={formatTanggal(penerimaan.tanggal_mulai)} />
+                <InfoItem label="Tanggal selesai" value={formatTanggal(penerimaan.tanggal_selesai)} />
+                <InfoItem label="Nama penandatangan" value={penerimaan.nama_penandatangan} />
+                <InfoItem
+                  label="Jabatan penandatangan"
+                  value={penerimaan.jabatan_penandatangan}
+                />
+                <InfoItem label="Lokasi surat" value={penerimaan.lokasi_surat} />
+                <InfoItem label="Nama pembimbing" value={penerimaan.nama_pembimbing} />
+                <InfoItem label="Kontak pembimbing" value={penerimaan.kontak_pembimbing} />
+              </dl>
+
+              {penerimaan.catatan_surat && (
+                <div className="mt-4 rounded-xl bg-cream/70 px-3.5 py-3">
+                  <p className="text-[10.5px] font-bold tracking-wide text-moss/70 uppercase">
+                    Catatan pada surat
+                  </p>
+                  <p className="mt-1 whitespace-pre-line text-[12.5px] leading-relaxed text-ink/85">
+                    {penerimaan.catatan_surat}
+                  </p>
+                </div>
+              )}
+            </Panel>
+          )}
 
           <Panel
             title="Dokumen lamaran"

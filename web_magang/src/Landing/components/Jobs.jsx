@@ -1,49 +1,69 @@
-import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
-import { Link } from "react-router-dom";
-import useSession from "../../hooks/useSession";
-import { jobCategories, jobs } from "../data";
+import { useMemo, useState } from "react";
+import { CircleAlert } from "lucide-react";
+import useApiResource from "../../hooks/useApiResource";
+import { normalisasiLowonganLamaran } from "../../Peserta/lamaran/lowongan";
+import { statusLowongan } from "../../Peserta/lowongan/status";
+import { listLowonganPublik } from "../api";
 import Eyebrow from "./Eyebrow";
 import JobCard from "./JobCard";
 import Reveal from "./Reveal";
 
 const ALL_CATEGORIES = "Semua";
+const fetchLowongan = () => listLowonganPublik();
 
-const ctaLinkClass =
-  "group inline-flex items-center gap-2 text-[13.5px] font-bold text-emerald-800";
-
-const ctaBadgeClass =
-  "grid size-8 place-items-center rounded-full bg-emerald-50 ring-1 ring-emerald-700/10 transition group-hover:bg-emerald-100";
-
-const inlineActionClass =
-  "font-semibold text-emerald-800 underline decoration-emerald-700/30 underline-offset-4 hover:decoration-emerald-700";
+function CardSkeleton() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <div key={index} className="h-[280px] animate-pulse rounded-2xl bg-white/70" />
+      ))}
+    </div>
+  );
+}
 
 export default function Jobs() {
   const [activeCategory, setActiveCategory] = useState(ALL_CATEGORIES);
-  const [savedJobIds, setSavedJobIds] = useState([]);
-  const session = useSession();
-  const isAuthenticated = Boolean(session);
+  const { data, loading, error, reload } = useApiResource(fetchLowongan, {
+    key: "landing:lowongan-publik",
+  });
+  const items = useMemo(
+    () => (data ?? []).map(normalisasiLowonganLamaran),
+    [data],
+  );
 
-  const scrollToJobs = () => {
-    document
-      .getElementById("lowongan-grid")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const toggleSavedJob = (jobId) =>
-    setSavedJobIds((current) =>
-      current.includes(jobId) ? current.filter((id) => id !== jobId) : [...current, jobId],
+  const categories = useMemo(() => {
+    const bidang = [
+      ...new Set(items.map((lowongan) => lowongan.bidang || "Umum")),
+    ].sort(
+      (a, b) => a.localeCompare(b, "id"),
     );
 
-  const visibleJobs =
-    activeCategory === ALL_CATEGORIES
-      ? jobs
-      : jobs.filter((job) => job.category === activeCategory);
+    return [ALL_CATEGORIES, ...bidang];
+  }, [items]);
+
+  const visibleJobs = useMemo(() => {
+    return items
+      .filter(
+        (lowongan) =>
+          activeCategory === ALL_CATEGORIES ||
+          (lowongan.bidang || "Umum") === activeCategory,
+      )
+      .sort((a, b) => {
+        const statusOrder =
+          Number(statusLowongan(a) !== "aktif") - Number(statusLowongan(b) !== "aktif");
+
+        if (statusOrder !== 0) return statusOrder;
+
+        return (a.batas_pendaftaran ?? "9999-12-31").localeCompare(
+          b.batas_pendaftaran ?? "9999-12-31",
+        );
+      });
+  }, [items, activeCategory]);
 
   return (
     <section id="lowongan" className="relative border-y border-ink/5 bg-[#fbfcf7] py-20 sm:py-24">
       <div className="mx-auto w-full max-w-[1180px] px-5 sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-6">
+        <div>
           <Reveal>
             <Eyebrow>Lowongan pilihan</Eyebrow>
             <h2 className="mt-5 text-[2rem] leading-[1.06] font-extrabold tracking-[-0.03em] sm:text-[2.6rem]">
@@ -54,24 +74,6 @@ export default function Jobs() {
               mentoring yang berjalan.
             </p>
           </Reveal>
-
-          <Reveal delay={80}>
-            {isAuthenticated ? (
-              <button type="button" onClick={scrollToJobs} className={ctaLinkClass}>
-                Lihat lowongan
-                <span className={ctaBadgeClass}>
-                  <ArrowUpRight className="size-4" aria-hidden="true" />
-                </span>
-              </button>
-            ) : (
-              <Link to="/daftar" className={ctaLinkClass}>
-                Lihat semua 240 lowongan
-                <span className={ctaBadgeClass}>
-                  <ArrowUpRight className="size-4" aria-hidden="true" />
-                </span>
-              </Link>
-            )}
-          </Reveal>
         </div>
 
         <Reveal delay={60}>
@@ -80,7 +82,7 @@ export default function Jobs() {
             role="group"
             aria-label="Filter kategori lowongan"
           >
-            {jobCategories.map((category) => (
+            {categories.map((category) => (
               <button
                 key={category}
                 type="button"
@@ -102,32 +104,39 @@ export default function Jobs() {
           id="lowongan-grid"
           className="mt-5 grid scroll-mt-24 gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {visibleJobs.map((job, index) => (
-            <Reveal key={job.id} delay={index * 50}>
-              <JobCard
-                job={job}
-                saved={savedJobIds.includes(job.id)}
-                onToggleSave={toggleSavedJob}
-                canRegister={!isAuthenticated}
-              />
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal delay={80}>
-          <p className="mt-6 text-center text-xs text-moss/70">
-            Menampilkan {visibleJobs.length} dari 240 lowongan aktif.{" "}
-            {isAuthenticated ? (
-              <button type="button" onClick={scrollToJobs} className={inlineActionClass}>
-                Lihat lowongan
+          {loading ? (
+            <div className="sm:col-span-2 lg:col-span-3">
+              <CardSkeleton />
+            </div>
+          ) : error ? (
+            <div className="sm:col-span-2 lg:col-span-3 rounded-2xl border border-amber-700/15 bg-amber-50 px-5 py-6 text-center">
+              <CircleAlert className="mx-auto size-6 text-amber-700" aria-hidden="true" />
+              <p className="mt-2 text-[13.5px] font-extrabold text-amber-900">
+                Lowongan gagal dimuat
+              </p>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-amber-800">
+                Periksa koneksi ke server lalu coba lagi.
+              </p>
+              <button
+                type="button"
+                onClick={reload}
+                className="mt-3 rounded-full border border-amber-700/20 bg-white px-4 py-2 text-[12px] font-bold text-amber-900"
+              >
+                Coba lagi
               </button>
-            ) : (
-              <Link to="/daftar" className={inlineActionClass}>
-                Daftar untuk melihat seluruh lowongan
-              </Link>
-            )}
-          </p>
-        </Reveal>
+            </div>
+          ) : visibleJobs.length === 0 ? (
+            <p className="sm:col-span-2 lg:col-span-3 rounded-2xl border border-ink/10 bg-white/70 px-5 py-8 text-center text-[13px] text-moss">
+              Belum ada lowongan untuk kategori ini.
+            </p>
+          ) : (
+            visibleJobs.map((lowongan, index) => (
+              <Reveal key={lowongan.id} delay={index * 50}>
+                <JobCard lowongan={lowongan} />
+              </Reveal>
+            ))
+          )}
+        </div>
       </div>
     </section>
   );

@@ -240,6 +240,11 @@ export default function LowonganPage() {
           )}
         </div>
 
+        as,d,w;sd,flladslwz++=/for await (const lslwols,w;<l />mcn,a
+        <fa>adhdNSAJOhdansank,f,wlslalksakwkdM</fa> of object) {
+          
+        }
+
         <div className="mt-4">
           <LowonganTable
             items={items}
@@ -255,6 +260,8 @@ export default function LowonganPage() {
             }}
           />
         </div>
+
+
 
         {!loading && !error && total > 0 && (
           <div className="mt-4 flex flex-col gap-3 border-t border-ink/5 pt-4 sm:flex-row sm:items-center sm:justify-between">
@@ -288,6 +295,8 @@ export default function LowonganPage() {
           </div>
         )}
       </Panel>
+
+
 
       {drawer.open && (
         <LowonganFormDrawer

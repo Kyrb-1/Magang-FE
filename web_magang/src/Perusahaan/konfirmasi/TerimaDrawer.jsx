@@ -87,7 +87,8 @@ export default function TerimaDrawer({ lamaranId, onClose, onSaved }) {
               Terima siswa
             </h2>
             <p className="mt-1 text-[11.5px] leading-relaxed text-moss">
-              Status lamaran akan menjadi diterima dan surat penerimaan dibuat otomatis.
+              Status lamaran akan menjadi diterima dan data penerimaan disimpan untuk penempatan
+              magang.
             </p>
           </div>
           <button
@@ -113,8 +114,8 @@ export default function TerimaDrawer({ lamaranId, onClose, onSaved }) {
             <div className="flex items-start gap-2.5 rounded-xl border border-emerald-700/15 bg-emerald-50 px-3.5 py-3">
               <CalendarDays className="mt-0.5 size-4 shrink-0 text-emerald-700" aria-hidden="true" />
               <p className="text-[11.5px] leading-relaxed font-semibold text-emerald-900">
-                Pastikan tanggal dan data penandatangan sudah benar. Data ini akan digunakan pada
-                surat penerimaan magang.
+                Pastikan tanggal dan data penandatangan sudah benar. Data ini akan disimpan sebagai
+                data penerimaan dan penempatan magang.
               </p>
             </div>
 
@@ -146,22 +147,20 @@ export default function TerimaDrawer({ lamaranId, onClose, onSaved }) {
                 label="Jabatan penandatangan"
                 value={values.jabatan_penandatangan}
                 onChange={(event) => updateField("jabatan_penandatangan", event.target.value)}
-                maxLength={100}
+                maxLength={150}
                 error={fieldErrors.jabatan_penandatangan}
               />
               <TextField
-                id="terima-lokasi"
+                id="terima-lokasi-surat"
                 label="Lokasi surat"
-                hint="Opsional."
-                value={values.lokasi}
-                onChange={(event) => updateField("lokasi", event.target.value)}
-                maxLength={255}
-                error={fieldErrors.lokasi}
+                value={values.lokasi_surat}
+                onChange={(event) => updateField("lokasi_surat", event.target.value)}
+                maxLength={100}
+                error={fieldErrors.lokasi_surat}
               />
               <TextField
                 id="terima-nama-pembimbing"
                 label="Nama pembimbing"
-                hint="Opsional."
                 value={values.nama_pembimbing}
                 onChange={(event) => updateField("nama_pembimbing", event.target.value)}
                 maxLength={150}
@@ -170,10 +169,9 @@ export default function TerimaDrawer({ lamaranId, onClose, onSaved }) {
               <TextField
                 id="terima-kontak-pembimbing"
                 label="Kontak pembimbing"
-                hint="Opsional."
                 value={values.kontak_pembimbing}
                 onChange={(event) => updateField("kontak_pembimbing", event.target.value)}
-                maxLength={100}
+                maxLength={50}
                 error={fieldErrors.kontak_pembimbing}
               />
             </div>
@@ -218,7 +216,7 @@ export default function TerimaDrawer({ lamaranId, onClose, onSaved }) {
               className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-700 to-leaf px-5 py-2.5 text-[12.5px] font-bold text-white shadow-[0_12px_26px_-16px_rgba(5,120,70,0.9)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {saving && <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />}
-              {saving ? "Memproses..." : "Terima & kirim surat"}
+              {saving ? "Memproses..." : "Terima siswa"}
             </button>
           </div>
         </form>

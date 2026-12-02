@@ -75,7 +75,7 @@ export default function LowonganPage() {
           yang sudah masuk.
         </p>
       </div>
-
+      
       <Panel
         title="Daftar lowongan"
         description="Cari dan filter lowongan yang sudah dipublikasikan perusahaan."
@@ -132,7 +132,6 @@ export default function LowonganPage() {
             </button>
           )}
         </div>
-
         <div className="mt-4">
           <LowonganTable items={items} loading={loading} error={error} onRetry={reload} />
         </div>

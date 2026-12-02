@@ -48,7 +48,6 @@ export default function SiswaTable({ items, loading, error, onEdit, onDelete, on
       </div>
     );
   }
-
   if (!items.length) {
     return (
       <EmptyState

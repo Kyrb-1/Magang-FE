@@ -121,7 +121,7 @@ export default function RegisterPage() {
           icon={Mail}
           type="email"
           autoComplete="email"
-          placeholder="nama@kampus.ac.id"
+          placeholder="nama@sekolah.id"
           value={values.email}
           onChange={(event) => updateField("email", event.target.value)}
           error={errors.email}

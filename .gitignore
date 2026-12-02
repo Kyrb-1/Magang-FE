@@ -46,3 +46,6 @@ Thumbs.db
 
 # Agent instructions
 AGENTS.MD
+
+# Ignore docs folder
+docs/

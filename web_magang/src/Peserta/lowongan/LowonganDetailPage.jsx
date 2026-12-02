@@ -18,7 +18,7 @@ import useApiResource from "../../hooks/useApiResource";
 import usePageTitle from "../../hooks/usePageTitle";
 import { formatTanggal } from "../../lib/format";
 import { bacaKuota } from "./quota";
-import { listLowonganPeserta, resolveLogoUrl } from "./api";
+import { getLowonganPeserta, resolveLogoUrl } from "./api";
 import { lamaranInfo, statusLabels, statusTones } from "./constants";
 import { normalisasiLowonganLamaran } from "../lamaran/lowongan";
 import { statusLowongan } from "./status";
@@ -35,6 +35,21 @@ function DetailSkeleton() {
   );
 }
 
+function toItems(value) {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+
+  if (typeof value === "string") {
+    return value
+      .split(/\r?\n/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+
+  return [];
+}
+
 function DetailText({ title, value }) {
   if (!value) return null;
 
@@ -46,16 +61,30 @@ function DetailText({ title, value }) {
   );
 }
 
+function DetailList({ title, value }) {
+  const items = toItems(value);
+
+  if (items.length === 0) return null;
+
+  return (
+    <section>
+      <h2 className="text-[13px] font-extrabold text-ink">{title}</h2>
+      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-moss marker:text-emerald-700">
+        {items.map((item, index) => (
+          <li key={`${title}-${index}`}>{item}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function LowonganDetailPage() {
   const { id } = useParams();
-  const fetchLowongan = useCallback(() => listLowonganPeserta(), []);
+  const fetchLowongan = useCallback(() => getLowonganPeserta(id), [id]);
   const { data, loading, error, reload } = useApiResource(fetchLowongan, {
-    key: "peserta:lowongan",
+    key: `peserta:lowongan:${id}`,
   });
-  const lowongan = useMemo(
-    () => normalisasiLowonganLamaran((data ?? []).find((item) => String(item.id) === id)),
-    [data, id],
-  );
+  const lowongan = useMemo(() => normalisasiLowonganLamaran(data), [data]);
 
   usePageTitle(lowongan ? `${lowongan.posisi} | Detail lowongan` : "Detail lowongan | RuangMagang");
 
@@ -74,6 +103,11 @@ export default function LowonganDetailPage() {
       ? lowongan.bisa_dilamar
       : status === "aktif" && !kuota.penuh);
   const logoUrl = lowongan ? resolveLogoUrl(lowongan) : null;
+  const rincianKosong =
+    !lowongan?.deskripsi &&
+    toItems(lowongan?.persyaratan).length === 0 &&
+    toItems(lowongan?.kualifikasi).length === 0 &&
+    toItems(lowongan?.benefit).length === 0;
 
   return (
     <div className="space-y-5">
@@ -87,7 +121,7 @@ export default function LowonganDetailPage() {
 
       {loading ? (
         <DetailSkeleton />
-      ) : error ? (
+      ) : error && error?.response?.status !== 404 ? (
         <div className="rounded-2xl border border-amber-700/15 bg-amber-50 px-5 py-6 text-center">
           <p className="text-[13.5px] font-extrabold text-amber-900">Detail lowongan gagal dimuat</p>
           <p className="mt-1 text-[12.5px] text-amber-800">
@@ -140,10 +174,12 @@ export default function LowonganDetailPage() {
               <Panel title="Tentang posisi">
                 <div className="space-y-5">
                   <DetailText title="Deskripsi pekerjaan" value={lowongan.deskripsi} />
-                  <DetailText title="Persyaratan" value={lowongan.persyaratan} />
-                  {!lowongan.deskripsi && !lowongan.persyaratan && (
+                  <DetailList title="Persyaratan" value={lowongan.persyaratan} />
+                  <DetailList title="Kualifikasi tambahan" value={lowongan.kualifikasi} />
+                  <DetailList title="Benefit" value={lowongan.benefit} />
+                  {rincianKosong && (
                     <p className="text-[12.5px] text-moss">
-                      Informasi deskripsi dan persyaratan belum tersedia.
+                      Informasi deskripsi, persyaratan, kualifikasi, dan benefit belum tersedia.
                     </p>
                   )}
                 </div>

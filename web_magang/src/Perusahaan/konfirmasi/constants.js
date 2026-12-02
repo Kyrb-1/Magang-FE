@@ -51,7 +51,7 @@ export function defaultTerimaForm() {
     tanggal_selesai: toDateInput(selesai),
     nama_penandatangan: "",
     jabatan_penandatangan: "",
-    lokasi: "",
+    lokasi_surat: "",
     nama_pembimbing: "",
     kontak_pembimbing: "",
     catatan: "",

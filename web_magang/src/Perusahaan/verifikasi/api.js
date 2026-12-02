@@ -1,5 +1,4 @@
 import api from "../../lib/api";
-import { listLowongan } from "../lowongan/api";
 
 const ENDPOINT = "/perusahaan/verifikasi";
 const DOKUMEN_ENDPOINT = "/perusahaan/pendaftar";
@@ -55,18 +54,6 @@ export async function tolakSemuaDokumen(id, catatan) {
   const { data } = await api.patch(`${ENDPOINT}/${id}/tolak-semua`, { catatan });
 
   return data;
-}
-
-export async function listOpsiLowongan() {
-  const first = await listLowongan({ perPage: 50, page: 1 });
-  const items = [...first.items];
-
-  for (let page = 2; page <= first.meta.lastPage; page += 1) {
-    const next = await listLowongan({ perPage: 50, page });
-    items.push(...next.items);
-  }
-
-  return { items, total: first.meta.total };
 }
 
 export async function ambilBerkasDokumen(lamaranId, dokumen) {

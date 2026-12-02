@@ -3,7 +3,7 @@ import { projectHighlights, workModes } from "../data";
 import Eyebrow from "./Eyebrow";
 import Reveal from "./Reveal";
 
-const alumniChartBars = [34, 46, 40, 58, 52, 68, 74, 62, 86, 92];
+const siswaChartBars = [34, 46, 40, 58, 52, 68, 74, 62, 86, 92];
 
 function MentorCard() {
   return (
@@ -24,7 +24,7 @@ function MentorCard() {
         </div>
 
         <p className="mt-3 max-w-md text-[13.5px] leading-relaxed text-emerald-950/70">
-          Setiap mahasiswa mendapatkan satu mentor yang berdiskusi setiap minggu, memberikan umpan
+          Setiap siswa sekolah mendapatkan satu mentor yang berdiskusi setiap minggu, memberikan umpan
           balik atas pekerjaan, dan membantu merapikan portofolio.
         </p>
 
@@ -51,13 +51,13 @@ function MentorCard() {
   );
 }
 
-function AlumniStatCard() {
+function SiswaStatCard() {
   return (
     <article className="relative h-full overflow-hidden rounded-2xl bg-forest p-7 text-cream sm:p-8">
       <div className="relative z-10 flex h-full flex-col">
         <div className="flex items-center justify-between">
           <p className="text-[10px] font-bold tracking-[0.2em] text-lime-200/80 uppercase">
-            Hasil alumni 2025
+            Hasil siswa 2025
           </p>
           <span className="rounded-md bg-white/10 px-2.5 py-1 text-[9.5px] font-bold tracking-wider text-emerald-50 uppercase">
             Data internal
@@ -68,11 +68,11 @@ function AlumniStatCard() {
           92%
         </p>
         <p className="mt-4 max-w-[15rem] text-[13px] leading-relaxed text-emerald-100/75">
-          alumni menerima panggilan wawancara dalam 3 minggu pertama setelah melamar.
+          siswa menerima panggilan wawancara dalam 3 minggu pertama setelah melamar.
         </p>
 
         <div className="mt-auto flex items-end gap-1.5 pt-8" aria-hidden="true">
-          {alumniChartBars.map((height, index) => (
+          {siswaChartBars.map((height, index) => (
             <span
               key={index}
               style={{ height: `${height * 0.42}px` }}
@@ -150,10 +150,10 @@ function WorkModeCard() {
           <Clock className="size-3" aria-hidden="true" /> Waktu
         </span>
         <h3 className="mt-4 text-[1.05rem] leading-snug font-extrabold tracking-tight">
-          Fleksibel, mengikuti jadwal kampus
+          Fleksibel, mengikuti jadwal sekolah
         </h3>
         <p className="mt-2 text-[13px] leading-relaxed text-lime-950/70">
-          Pilih skema yang paling sesuai dengan jadwal kuliah Anda.
+          Pilih skema yang paling sesuai dengan jadwal sekolah Anda.
         </p>
         <div className="mt-5 flex flex-wrap gap-1.5">
           {workModes.map((mode) => (
@@ -195,7 +195,7 @@ export default function WhyUs() {
             <MentorCard />
           </Reveal>
           <Reveal delay={80}>
-            <AlumniStatCard />
+            <SiswaStatCard />
           </Reveal>
           <Reveal delay={40}>
             <ProjectCard />

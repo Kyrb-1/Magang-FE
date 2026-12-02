@@ -6,7 +6,9 @@ import useApiResource from "../../hooks/useApiResource";
 import useDebouncedValue from "../../hooks/useDebouncedValue";
 import usePageTitle from "../../hooks/usePageTitle";
 import { perPageOptions } from "../../lib/options";
-import { listOpsiLowongan, listVerifikasi } from "./api";
+import { bacaJudulLowongan } from "../lowongan/judul";
+import useOpsiLowongan from "../lowongan/useOpsiLowongan";
+import { listVerifikasi } from "./api";
 import { statusVerifikasiOptions } from "./constants";
 import { ErrorPanel } from "./Feedback";
 import VerifikasiTable from "./VerifikasiTable";
@@ -30,21 +32,16 @@ export default function VerifikasiPage() {
 
   const kataKunci = useDebouncedValue(q.trim(), 350);
 
-  const fetchOpsi = useCallback(() => listOpsiLowongan(), []);
-  const opsiResource = useApiResource(fetchOpsi, {
-    key: "perusahaan:verifikasi:lowongan",
-  });
-
-  const opsiLowongan = useMemo(() => opsiResource.data?.items ?? [], [opsiResource.data]);
+  const opsiResource = useOpsiLowongan();
   const lowonganOptions = useMemo(
     () => [
       { value: "", label: "Semua lowongan" },
-      ...opsiLowongan.map((item) => ({
+      ...opsiResource.items.map((item) => ({
         value: String(item.id),
-        label: item.posisi ?? item.judul,
+        label: bacaJudulLowongan(item),
       })),
     ],
-    [opsiLowongan],
+    [opsiResource.items],
   );
 
   const fetchVerifikasi = useCallback(
@@ -184,7 +181,12 @@ export default function VerifikasiPage() {
               onRetry={reload}
             />
           ) : (
-            <VerifikasiTable items={items} loading={loading} hasFilter={hasFilter} />
+            <VerifikasiTable
+              items={items}
+              loading={loading}
+              hasFilter={hasFilter}
+              judulMap={opsiResource.judulMap}
+            />
           )}
         </div>
 

@@ -1,80 +1,142 @@
-import { ArrowRight, Bookmark } from "lucide-react";
+import { useState } from "react";
+import {
+  Building2,
+  CalendarClock,
+  Clock3,
+  MapPin,
+  Send,
+  Users,
+} from "lucide-react";
 import { Link } from "react-router-dom";
+import StatusPill from "../../components/ui/StatusPill";
+import { formatTanggal, hariTersisa } from "../../lib/format";
+import { resolveLogoUrl } from "../../Peserta/lowongan/api";
+import { bacaKuota } from "../../Peserta/lowongan/quota";
+import { statusLabels, statusTones } from "../../Peserta/lowongan/constants";
+import { statusLowongan } from "../../Peserta/lowongan/status";
 
-export default function JobCard({ job, saved, onToggleSave, canRegister }) {
+function DetailChip({ icon: Icon, children }) {
+  if (!children) return null;
+
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1 text-[10.5px] font-semibold text-moss ring-1 ring-ink/5">
+      <Icon className="size-3" aria-hidden="true" />
+      {children}
+    </span>
+  );
+}
+
+function CompanyLogo({ lowongan, perusahaan }) {
+  const [broken, setBroken] = useState(false);
+  const logoUrl = resolveLogoUrl(lowongan);
+
+  return (
+    <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-emerald-600 to-leaf text-base font-bold text-white">
+      {logoUrl && !broken ? (
+        <img
+          src={logoUrl}
+          alt=""
+          className="size-full object-cover"
+          onError={() => setBroken(true)}
+        />
+      ) : (
+        perusahaan.charAt(0).toUpperCase()
+      )}
+    </div>
+  );
+}
+
+function statusPendaftaran(lowongan) {
+  const daysRemaining = hariTersisa(lowongan.batas_pendaftaran);
+
+  if (daysRemaining !== null) {
+    return daysRemaining < 0 ? "ditutup" : "aktif";
+  }
+
+  return statusLowongan(lowongan);
+}
+
+export default function JobCard({ lowongan }) {
+  const { kuota, terisi, sisa, terisiDiketahui, diketahui, penuh } = bacaKuota(lowongan);
+  const status = statusPendaftaran(lowongan);
+  const perusahaan = lowongan.nama_perusahaan || "Perusahaan";
+
   return (
     <article className="group relative flex h-full flex-col rounded-2xl border border-ink/10 bg-white p-5 transition-colors hover:border-leaf/40">
       <div className="flex items-start justify-between gap-3">
-        <div
-          className="grid size-12 shrink-0 place-items-center rounded-xl bg-forest text-base font-bold text-white"
-        >
-          {job.initial}
-        </div>
-        <button
-          type="button"
-          onClick={() => onToggleSave(job.id)}
-          aria-label={saved ? "Hapus dari simpanan" : "Simpan lowongan"}
-          aria-pressed={saved}
-          className={`grid size-9 place-items-center rounded-full ring-1 transition ${
-            saved
-              ? "bg-emerald-700 text-lime-100 ring-emerald-700"
-              : "bg-cream text-moss ring-ink/5 hover:bg-emerald-50 hover:text-emerald-700"
-          }`}
-        >
-          <Bookmark className="size-4" fill={saved ? "currentColor" : "none"} aria-hidden="true" />
-        </button>
+        <CompanyLogo lowongan={lowongan} perusahaan={perusahaan} />
+        <StatusPill tone={statusTones[status]}>{statusLabels[status]}</StatusPill>
       </div>
 
-      <div className="mt-5 flex items-center gap-2">
-        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9.5px] font-bold tracking-[0.1em] text-emerald-700 uppercase">
-          {job.category}
-        </span>
-        <span className="text-[10.5px] font-medium text-moss/70">{job.location}</span>
+      <div className="mt-5">
+        <p className="text-[10px] font-bold tracking-[0.12em] text-moss/70 uppercase">
+          {lowongan.bidang || "Umum"}
+        </p>
+        <h3 className="mt-1 text-[17px] leading-snug font-extrabold tracking-tight">
+          {lowongan.posisi || "Lowongan magang"}
+        </h3>
+        <p className="mt-1 flex items-center gap-1.5 text-[12.5px] text-moss">
+          <Building2 className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">{perusahaan}</span>
+        </p>
       </div>
-
-      <h3 className="mt-2 text-[17px] leading-snug font-extrabold tracking-tight">{job.role}</h3>
-      <p className="mt-1 text-[12.5px] text-moss">{job.company}</p>
 
       <div className="mt-4 flex flex-wrap gap-1.5">
-        {job.tags.map((tag) => (
-          <span
-            key={tag}
-            className="rounded-md bg-cream px-2.5 py-1 text-[10.5px] font-semibold text-moss"
-          >
-            {tag}
+        <DetailChip icon={MapPin}>{lowongan.lokasi}</DetailChip>
+        <DetailChip icon={Clock3}>{lowongan.sistem_kerja || lowongan.tipe_kerja}</DetailChip>
+        <DetailChip icon={CalendarClock}>{lowongan.durasi}</DetailChip>
+      </div>
+
+      <div className="mt-auto pt-5">
+        <div className="flex items-center justify-between gap-3 text-[11px] font-bold text-moss">
+          <span className="inline-flex items-center gap-1.5">
+            <Users className="size-3.5" aria-hidden="true" />
+            {diketahui
+              ? terisiDiketahui
+                ? `${terisi} dari ${kuota} terisi`
+                : `${kuota} kursi tersedia`
+              : "Kuota belum tersedia"}
           </span>
-        ))}
-      </div>
-
-      <div className="mt-auto flex items-end justify-between gap-3 pt-6">
-        <div>
-          <p className="text-[9.5px] font-semibold tracking-[0.14em] text-moss/70 uppercase">
-            Uang saku
-          </p>
-          <p className="mt-0.5 text-[13.5px] font-extrabold">
-            {job.pay}
-            <span className="font-medium text-moss">/bln</span>
-          </p>
+          {diketahui && (
+            <span className={penuh ? "text-moss/60" : "text-emerald-800"}>
+              {terisiDiketahui
+                ? penuh
+                  ? "Kuota penuh"
+                  : `Sisa ${sisa}`
+                : "Kuota tersedia"}
+            </span>
+          )}
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-lime-50 px-2.5 py-1.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-700/10">
-          <span className="size-1.5 rounded-full bg-emerald-500" />
-          {job.close}
-        </span>
-      </div>
 
-      {canRegister && (
+        <div className="mt-4 flex items-end justify-between gap-3 border-t border-ink/10 pt-4">
+          <div>
+            <p className="text-[9.5px] font-semibold tracking-[0.14em] text-moss/70 uppercase">
+              Batas pendaftaran
+            </p>
+            <p className="mt-0.5 text-[12.5px] font-extrabold text-ink">
+              {formatTanggal(lowongan.batas_pendaftaran)}
+            </p>
+          </div>
+          <span
+            className={`rounded-full px-2.5 py-1.5 text-[10px] font-bold ${
+              status === "aktif"
+                ? "bg-lime-50 text-emerald-800 ring-1 ring-emerald-700/10"
+                : "bg-cream text-moss ring-1 ring-ink/5"
+            }`}
+          >
+            {statusLabels[status]}
+          </span>
+        </div>
+
         <Link
           to="/daftar"
-          aria-label={`Mendaftar untuk melamar ${job.role} di ${job.company}`}
-          className="group/cta mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-forest px-4 py-2.5 text-[12.5px] font-bold text-white transition-colors hover:bg-emerald-900"
+          aria-label={`Mendaftar untuk melamar ${lowongan.posisi} di ${perusahaan}`}
+          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-emerald-700 to-leaf px-4 py-2.5 text-[12.5px] font-bold text-white shadow-[0_12px_26px_-16px_rgba(5,120,70,0.9)] transition hover:-translate-y-0.5"
         >
-          Mendaftar
-          <ArrowRight
-            className="size-4 transition-transform group-hover/cta:translate-x-0.5"
-            aria-hidden="true"
-          />
+          <Send className="size-4" aria-hidden="true" />
+          Lamar sekarang
         </Link>
-      )}
+      </div>
     </article>
   );
 }

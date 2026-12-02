@@ -150,7 +150,6 @@ export default function SiswaFormDrawer({ siswaId, onClose, onSaved, onFotoUploa
         onClick={onClose}
         className="absolute inset-0 bg-ink/45 backdrop-blur-sm"
       />
-
       <div className="absolute inset-y-0 right-0 flex w-full max-w-[560px] flex-col bg-cream shadow-[0_0_60px_-10px_rgba(10,28,19,0.5)]">
         <div className="flex items-start justify-between gap-3 border-b border-ink/5 px-5 py-4 sm:px-6">
           <div>

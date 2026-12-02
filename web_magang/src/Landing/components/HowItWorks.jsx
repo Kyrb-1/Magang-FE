@@ -1,4 +1,3 @@
-import { Sparkles } from "lucide-react";
 import { steps } from "../data";
 import Eyebrow from "./Eyebrow";
 import Reveal from "./Reveal";
@@ -46,16 +45,6 @@ export default function HowItWorks() {
           ))}
         </div>
 
-        <Reveal delay={120}>
-          <div className="mt-8 flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-emerald-800/20 bg-white/50 px-5 py-4">
-            <Sparkles className="size-5 shrink-0 text-emerald-700" aria-hidden="true" />
-            <p className="text-[13px] leading-relaxed text-moss">
-              Rata-rata mahasiswa menerima balasan pertama dalam{" "}
-              <span className="font-bold text-ink">4 hari kerja</span>. Apabila melewati 10 hari, kami
-              membantu menindaklanjuti langsung ke perekrut.
-            </p>
-          </div>
-        </Reveal>
       </div>
     </section>
   );

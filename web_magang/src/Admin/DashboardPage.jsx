@@ -107,7 +107,6 @@ export default function DashboardPage() {
           to="/admin/lowongan"
         />
       </div>
-
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel
           title="Siswa terbaru"

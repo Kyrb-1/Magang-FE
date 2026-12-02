@@ -204,7 +204,6 @@ export default function SiswaPage() {
             <p className="text-[12px] font-semibold text-moss">
               Menampilkan {firstRow}–{lastRow} dari {total} siswa
             </p>
-
             <div className="flex items-center gap-2">
               <button
                 type="button"

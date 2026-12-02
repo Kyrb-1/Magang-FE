@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { Link } from "react-router-dom";
+import ThemeToggle from "../../components/layout/ThemeToggle";
 import { navLinks } from "../data";
 import Brand from "./Brand";
 
@@ -26,6 +27,7 @@ export default function Navbar() {
           </nav>
 
           <div className="hidden items-center gap-2 lg:flex">
+            <ThemeToggle />
             <Link
               to="/masuk"
               className="rounded-full px-3.5 py-2 text-[13.5px] font-semibold text-moss transition hover:text-ink"
@@ -44,15 +46,18 @@ export default function Navbar() {
             </Link>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setMenuOpen((current) => !current)}
-            aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
-            aria-expanded={menuOpen}
-            className="grid size-10 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink transition duration-200 active:scale-95 lg:hidden"
-          >
-            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
+          <div className="flex items-center gap-2 lg:hidden">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => setMenuOpen((current) => !current)}
+              aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+              aria-expanded={menuOpen}
+              className="grid size-10 place-items-center rounded-full border border-ink/10 bg-white/70 text-ink transition duration-200 active:scale-95"
+            >
+              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
+          </div>
         </div>
       </div>
 

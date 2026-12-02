@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import EmptyState from "../../components/ui/EmptyState";
 import StatusPill from "../../components/ui/StatusPill";
 import { formatWaktu } from "../../lib/format";
+import { cariJudulLowongan } from "../lowongan/judul";
 import { readStatusVerifikasi } from "./constants";
 
 const cellClass = "border-y border-ink/5 bg-white/70 px-4 py-3";
@@ -21,7 +22,7 @@ function initialOf(nama) {
   return (nama ?? "?").charAt(0).toUpperCase();
 }
 
-export default function VerifikasiTable({ items, loading, hasFilter }) {
+export default function VerifikasiTable({ items, loading, hasFilter, judulMap }) {
   if (loading) return <TableSkeleton />;
 
   if (!items.length) {
@@ -56,6 +57,7 @@ export default function VerifikasiTable({ items, loading, hasFilter }) {
         <tbody>
           {items.map((lamaran) => {
             const siswa = lamaran.siswa;
+            const judul = cariJudulLowongan(judulMap, lamaran.lowongan);
             const status = readStatusVerifikasi(
               lamaran.status_verifikasi,
               lamaran.status_verifikasi_label,
@@ -84,7 +86,7 @@ export default function VerifikasiTable({ items, loading, hasFilter }) {
                 </td>
                 <td className={cellClass}>
                   <p className="max-w-[220px] truncate text-[12.5px] font-bold text-ink">
-                    {lamaran.lowongan?.posisi ?? "Lowongan tidak tersedia"}
+                    {judul || "Lowongan tidak tersedia"}
                   </p>
                 </td>
                 <td className={cellClass}>
