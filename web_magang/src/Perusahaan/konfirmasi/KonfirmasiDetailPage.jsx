@@ -311,7 +311,6 @@ export default function KonfirmasiDetailPage() {
                 </div>
               </div>
             ) : null}
-
             {detail.keputusan && (
               <div
                 className={`mt-4 rounded-2xl px-4 py-3.5 ring-1 ${

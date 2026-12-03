@@ -168,7 +168,7 @@ export default function LoginPage() {
 
   const handleResend = async () => {
     setFormError("");
-    setPending(true);
+    setPending(true); 
 
     try {
       const payload = await mintaOtpAdmin({ email: adminEmail, password: values.password });

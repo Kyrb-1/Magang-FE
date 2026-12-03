@@ -14,9 +14,14 @@ export function bacaKuota(lowongan) {
   );
   const punyaKuota = kuota !== null && kuota > 0;
   const terisiDariSisa =
-    punyaKuota && sisaServer !== null ? Math.max(kuota - sisaServer, 0) : null;
+    punyaKuota && sisaServer !== null && sisaServer < kuota
+      ? Math.max(kuota - sisaServer, 0)
+      : null;
   const terisi = terisiServer ?? terisiDariSisa ?? 0;
-  const sisa = sisaServer ?? (punyaKuota ? Math.max(kuota - terisi, 0) : null);
+  const sisa =
+    terisiServer !== null && punyaKuota
+      ? Math.max(kuota - terisiServer, 0)
+      : sisaServer ?? (punyaKuota ? Math.max(kuota - terisi, 0) : null);
   const penuhServer = lowongan?.kuota_penuh;
 
   return {

@@ -97,7 +97,6 @@ export default function KonfirmasiTable({ items, loading, hasFilter, tampilkan, 
                     {formatWaktu(lamaran.tanggal_daftar)}
                   </p>
                 </td>
-
                 <td className={cellClass}>
                   <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-moss">
                     <FileText className="size-3.5" aria-hidden="true" />

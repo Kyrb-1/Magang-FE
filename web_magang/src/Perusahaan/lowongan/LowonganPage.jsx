@@ -170,7 +170,7 @@ export default function LowonganPage() {
             Tambah lowongan
           </button>
         </div>
-      </div>
+      </div> 
 
       <div className="flex items-start gap-2.5 rounded-2xl border border-ink/10 bg-white/70 px-4 py-3">
         <Info className="mt-0.5 size-4 shrink-0 text-moss" aria-hidden="true" />
@@ -192,8 +192,7 @@ export default function LowonganPage() {
             <Search
               className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-moss/70"
               aria-hidden="true"
-            />
-            <input
+            /> j            <input
               type="search"
               value={search}
               onChange={(event) => {
@@ -209,9 +208,9 @@ export default function LowonganPage() {
           <SelectMenu
             value={status}
             onChange={(value) => {
-              setStatus(value);
+              setStatus(value); 
               setPage(1);
-            }}
+            }}   
             options={statusFilterOptions}
             ariaLabel="Filter status lowongan"
             className="lg:w-[160px]"
@@ -259,9 +258,7 @@ export default function LowonganPage() {
               setTargetHapus(lowongan);
             }}
           />
-        </div>
-
-
+        </div>my sugar
 
         {!loading && !error && total > 0 && (
           <div className="mt-4 flex flex-col gap-3 border-t border-ink/5 pt-4 sm:flex-row sm:items-center sm:justify-between">
@@ -295,9 +292,6 @@ export default function LowonganPage() {
           </div>
         )}
       </Panel>
-
-
-
       {drawer.open && (
         <LowonganFormDrawer
           lowonganId={drawer.lowonganId}
@@ -350,7 +344,7 @@ export default function LowonganPage() {
         onConfirm={konfirmasiStatus}
         onClose={() => {
           if (mengubahStatus) return;
-
+                                                                                                                                                                     faeFda
           setTargetStatus(null);
           setStatusError("");
         }}

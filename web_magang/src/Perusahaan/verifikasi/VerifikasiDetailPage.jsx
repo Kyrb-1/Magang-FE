@@ -364,7 +364,6 @@ export default function VerifikasiDetailPage() {
                     Mulai verifikasi
                   </button>
                 )}
-
                 <button
                   type="button"
                   onClick={() => {

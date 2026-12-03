@@ -88,7 +88,6 @@ export default function VerifikasiPage() {
           </p>
         </div>
       </div>
-
       {opsiResource.error && (
         <div className="flex flex-col gap-2 rounded-2xl border border-amber-700/15 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[12.5px] leading-relaxed text-amber-900">
