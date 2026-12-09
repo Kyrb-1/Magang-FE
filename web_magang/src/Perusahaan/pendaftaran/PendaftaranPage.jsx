@@ -190,7 +190,6 @@ export default function PendaftaranPage() {
               )}
             </div>
           )}
-
           <Panel
             title="Daftar pendaftar"
             description="Pilih lowongan untuk melihat pelamar yang masuk beserta statusnya."

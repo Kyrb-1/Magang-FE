@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { ArrowLeft, CheckCircle2, CircleAlert, Clock3, ScrollText } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import DataPenerimaanPanel from "../../components/ui/DataPenerimaanPanel";
 import EmptyState from "../../components/ui/EmptyState";
 import StatusPill from "../../components/ui/StatusPill";
 import useApiResource from "../../hooks/useApiResource";
@@ -66,6 +67,14 @@ export default function TimelinePage() {
         </div>
       </div>
 
+      {!loading && !error && data?.status_saat_ini === "diterima" && (
+        <DataPenerimaanPanel
+          data={data?.data_penerimaan}
+          description="Rincian penerimaan dan pembimbing magang dari perusahaan."
+          emptyMessage="Perusahaan sudah menerima lamaran Anda, tetapi data penerimaan belum diisi."
+        />
+      )}
+
       {loading ? (
         <TimelineSkeleton />
       ) : error ? (
@@ -116,9 +125,11 @@ export default function TimelinePage() {
                       {formatWaktu(item.waktu)}
                     </span>
                   </div>
-                  <p className="mt-2 text-[10.5px] font-semibold text-moss/70 uppercase">
-                    Oleh {item.oleh}
-                  </p>
+                  {item.oleh && (
+                    <p className="mt-2 text-[10.5px] font-semibold text-moss/70 uppercase">
+                      Oleh {item.oleh}
+                    </p>
+                  )}
                   {item.catatan && (
                     <p className="mt-1.5 text-[12px] leading-relaxed text-moss">{item.catatan}</p>
                   )}

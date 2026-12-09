@@ -3,7 +3,6 @@ import { FileCheck2, FileText, FolderArchive } from "lucide-react";
 export const riwayatStatusOptions = [
   { value: "", label: "Semua status" },
   { value: "menunggu", label: "Menunggu verifikasi" },
-  { value: "diproses", label: "Diproses" },
   { value: "diterima", label: "Diterima" },
   { value: "ditolak", label: "Ditolak" },
   { value: "dibatalkan", label: "Dibatalkan" },

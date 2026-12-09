@@ -49,3 +49,6 @@ AGENTS.MD
 
 # Ignore docs folder
 docs/
+
+# Generated source dump for NotebookLM
+web_magang/semua-kode-fe.txt

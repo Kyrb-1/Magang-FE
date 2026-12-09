@@ -7,12 +7,13 @@ import {
   XCircle,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import DataPenerimaanPanel from "../../components/ui/DataPenerimaanPanel";
 import EmptyState from "../../components/ui/EmptyState";
 import Panel from "../../components/ui/Panel";
 import StatusPill from "../../components/ui/StatusPill";
 import useApiResource from "../../hooks/useApiResource";
 import usePageTitle from "../../hooks/usePageTitle";
-import { formatTanggal, formatWaktu } from "../../lib/format";
+import { formatWaktu } from "../../lib/format";
 import { parseValidationError } from "../../lib/validationError";
 import { cariJudulLowongan } from "../lowongan/judul";
 import useOpsiLowongan from "../lowongan/useOpsiLowongan";
@@ -27,15 +28,6 @@ import RiwayatKeputusan from "./RiwayatKeputusan";
 import TerimaDrawer from "./TerimaDrawer";
 import { getKonfirmasi, getRiwayatKonfirmasi, tolakLamaran } from "./api";
 import { daftarKurang, readKeputusan, readKesiapan } from "./constants";
-
-function InfoItem({ label, value }) {
-  return (
-    <div>
-      <dt className="text-[10.5px] font-bold tracking-wide text-moss/70 uppercase">{label}</dt>
-      <dd className="mt-0.5 text-[12.5px] font-semibold text-ink">{value || "—"}</dd>
-    </div>
-  );
-}
 
 function DetailSkeleton() {
   return (
@@ -338,34 +330,11 @@ export default function KonfirmasiDetailPage() {
           </Panel>
 
           {penerimaan && (
-            <Panel
-              title="Data penerimaan"
+            <DataPenerimaanPanel
+              data={penerimaan}
               description="Data ini tersimpan bersama keputusan penerimaan dan penempatan magang."
-            >
-              <dl className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-                <InfoItem label="Tanggal mulai" value={formatTanggal(penerimaan.tanggal_mulai)} />
-                <InfoItem label="Tanggal selesai" value={formatTanggal(penerimaan.tanggal_selesai)} />
-                <InfoItem label="Nama penandatangan" value={penerimaan.nama_penandatangan} />
-                <InfoItem
-                  label="Jabatan penandatangan"
-                  value={penerimaan.jabatan_penandatangan}
-                />
-                <InfoItem label="Lokasi surat" value={penerimaan.lokasi_surat} />
-                <InfoItem label="Nama pembimbing" value={penerimaan.nama_pembimbing} />
-                <InfoItem label="Kontak pembimbing" value={penerimaan.kontak_pembimbing} />
-              </dl>
-
-              {penerimaan.catatan_surat && (
-                <div className="mt-4 rounded-xl bg-cream/70 px-3.5 py-3">
-                  <p className="text-[10.5px] font-bold tracking-wide text-moss/70 uppercase">
-                    Catatan pada surat
-                  </p>
-                  <p className="mt-1 whitespace-pre-line text-[12.5px] leading-relaxed text-ink/85">
-                    {penerimaan.catatan_surat}
-                  </p>
-                </div>
-              )}
-            </Panel>
+              showInternal
+            />
           )}
 
           <Panel
@@ -393,7 +362,7 @@ export default function KonfirmasiDetailPage() {
             )}
           </Panel>
 
-          <div className="grid gap-5 xl:grid-cols-[0.95fr_1.05fr]">
+          <div className="grid items-start gap-5 xl:grid-cols-[0.95fr_1.05fr]">
             <div className="space-y-5">
               <ProfilPelamar siswa={siswa} />
 

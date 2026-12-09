@@ -1,3 +1,4 @@
+
 import api from "../../lib/api";
 
 const ENDPOINT = "/perusahaan/lowongan";

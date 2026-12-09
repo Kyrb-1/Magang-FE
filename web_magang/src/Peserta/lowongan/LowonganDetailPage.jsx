@@ -23,6 +23,14 @@ import { lamaranInfo, statusLabels, statusTones } from "./constants";
 import { normalisasiLowonganLamaran } from "../lamaran/lowongan";
 import { statusLowongan } from "./status";
 
+const gayaInfoLamaran = {
+  success: "bg-emerald-50 text-emerald-900",
+  warning: "bg-amber-50 text-amber-900",
+  info: "bg-sky-50 text-sky-900",
+  danger: "bg-red-50 text-red-800",
+  neutral: "bg-ink/5 text-moss",
+};
+
 function DetailSkeleton() {
   return (
     <div className="grid gap-5 lg:grid-cols-[1.4fr_0.6fr]">
@@ -91,14 +99,21 @@ export default function LowonganDetailPage() {
   const status = lowongan ? statusLowongan(lowongan) : null;
   const kuota = bacaKuota(lowongan);
   const sudahMelamar = Boolean(lowongan?.sudah_mendaftar ?? lowongan?.sudah_daftar);
-  const statusLamaran = lowongan?.status_lamaran;
-  const infoLamaran = lamaranInfo[statusLamaran] ?? {
+  const statusLamaran = lowongan?.status_lamaran ?? null;
+  const lamaranTampil =
+    statusLamaran && statusLamaran !== "dibatalkan"
+      ? statusLamaran
+      : lowongan?.pernah_ditolak
+        ? "ditolak"
+        : null;
+  const adaLamaran = Boolean(lamaranTampil) || (sudahMelamar && !statusLamaran);
+  const infoLamaran = lamaranInfo[lamaranTampil] ?? {
     label: "Lamaran sudah diajukan",
-    tone: "success",
+    tone: "neutral",
   };
   const bisaMelamar =
     lowongan &&
-    !sudahMelamar &&
+    !adaLamaran &&
     (typeof lowongan.bisa_dilamar === "boolean"
       ? lowongan.bisa_dilamar
       : status === "aktif" && !kuota.penuh);
@@ -232,8 +247,12 @@ export default function LowonganDetailPage() {
               </Panel>
 
               <Panel title="Ajukan lamaran">
-                {sudahMelamar ? (
-                  <p className="rounded-xl bg-emerald-50 px-3 py-2.5 text-[12px] font-bold text-emerald-900">
+                {adaLamaran ? (
+                  <p
+                    className={`rounded-xl px-3 py-2.5 text-[12px] font-bold ${
+                      gayaInfoLamaran[infoLamaran.tone] ?? gayaInfoLamaran.neutral
+                    }`}
+                  >
                     {infoLamaran.label}
                   </p>
                 ) : bisaMelamar ? (

@@ -235,10 +235,6 @@ export default function SiswaPage() {
           siswaId={editingId}
           onClose={() => setEditingId(null)}
           onSaved={handleSaved}
-          onFotoUploaded={(message) => {
-            setNotice(message);
-            reload();
-          }}
         />
       )}
 

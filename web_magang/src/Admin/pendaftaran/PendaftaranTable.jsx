@@ -1,4 +1,4 @@
-import { Building2, CircleAlert, UserRound } from "lucide-react";
+import { Building2, CircleAlert, Eye, UserRound } from "lucide-react";
 import EmptyState from "../../components/ui/EmptyState";
 import StatusPill from "../../components/ui/StatusPill";
 import { formatWaktu } from "../../lib/format";
@@ -39,7 +39,7 @@ function Pelamar({ siswa }) {
   );
 }
 
-export default function PendaftaranTable({ items, loading, error, hasFilter, onRetry }) {
+export default function PendaftaranTable({ items, loading, error, hasFilter, onRetry, onDetail }) {
   if (loading) return <TableSkeleton />;
 
   if (error) {
@@ -86,6 +86,7 @@ export default function PendaftaranTable({ items, loading, error, hasFilter, onR
             <th className="px-4 pb-1 font-bold">Perusahaan</th>
             <th className="px-4 pb-1 font-bold">Tanggal daftar</th>
             <th className="px-4 pb-1 font-bold">Status</th>
+            <th className="px-4 pb-1 font-bold">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -122,8 +123,18 @@ export default function PendaftaranTable({ items, loading, error, hasFilter, onR
                     {formatWaktu(pendaftaran.tanggal_daftar)}
                   </p>
                 </td>
-                <td className={`${cellClass} rounded-r-2xl border-r`}>
+                <td className={cellClass}>
                   <StatusPill tone={status.tone}>{status.label}</StatusPill>
+                </td>
+                <td className={`${cellClass} rounded-r-2xl border-r`}>
+                  <button
+                    type="button"
+                    onClick={() => onDetail?.(pendaftaran)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 py-1.5 text-[11.5px] font-bold text-moss transition hover:text-ink"
+                  >
+                    <Eye className="size-3.5" aria-hidden="true" />
+                    Detail
+                  </button>
                 </td>
               </tr>
             );

@@ -21,7 +21,7 @@ import { readStatusPendaftar } from "../pendaftaran/constants";
 import AlasanDialog from "./AlasanDialog";
 import DokumenPreviewDialog from "./DokumenPreviewDialog";
 import DokumenVerifikasiCard from "./DokumenVerifikasiCard";
-import { ErrorPanel, InlineError, SuccessNotice } from "./Feedback";
+import { ErrorPanel, InlineError, InlineInfo, SuccessNotice } from "./Feedback";
 import ProfilPelamar from "./ProfilPelamar";
 import RiwayatVerifikasi from "./RiwayatVerifikasi";
 import {
@@ -119,10 +119,16 @@ export default function VerifikasiDetailPage() {
   const jumlahMenunggu = dokumenAda.filter(
     (item) => !item.status || item.status === "menunggu_verifikasi",
   ).length;
+  const semuaDiterima =
+    dokumenAda.length > 0 && dokumenAda.every((item) => item.status === "diterima");
   const persenSelesai = jumlahDokumen ? Math.round((jumlahSelesai / jumlahDokumen) * 100) : 0;
   const status = readStatusVerifikasi(detail?.status_verifikasi, detail?.status_verifikasi_label);
   const statusLamaran = readStatusPendaftar(detail?.status_lamaran);
-  const dibatalkan = detail?.status_lamaran === "dibatalkan";
+  const statusTerkunci = Boolean(detail?.status_lamaran) && detail.status_lamaran !== "menunggu";
+  const pesanTerkunci =
+    detail?.status_lamaran === "dibatalkan"
+      ? "Lamaran ini sudah dibatalkan siswa, sehingga keputusan verifikasi tidak dapat diubah."
+      : `Lamaran ini sudah ${statusLamaran.label.toLowerCase()}, sehingga keputusan verifikasi tidak dapat diubah.`;
   const namaPelamar = siswa?.data?.nama_lengkap ?? siswa?.data?.nama ?? "Pelamar";
   const sibuk = Boolean(pendingAction);
 
@@ -254,7 +260,6 @@ export default function VerifikasiDetailPage() {
           </p>
         </div>
       </div>
-
       <SuccessNotice message={notice} onClose={() => setNotice("")} />
 
       {!alasan && !konfirmasiTerima && (
@@ -343,9 +348,13 @@ export default function VerifikasiDetailPage() {
                 </p>
               </div>
             )}
-            {dibatalkan ? (
+            {statusTerkunci ? (
               <div className="mt-4">
-                <InlineError message="Lamaran ini sudah dibatalkan siswa, sehingga keputusan verifikasi tidak dapat diubah." />
+                {detail.status_lamaran === "ditolak" ? (
+                  <InlineError message={pesanTerkunci} />
+                ) : (
+                  <InlineInfo message={pesanTerkunci} />
+                )}
               </div>
             ) : (
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ink/5 pt-4">
@@ -370,7 +379,7 @@ export default function VerifikasiDetailPage() {
                     setActionError("");
                     setKonfirmasiTerima(true);
                   }}
-                  disabled={!jumlahDokumen || sibuk}
+                  disabled={!jumlahDokumen || sibuk || semuaDiterima}
                   className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2.5 text-[11.5px] font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <CheckCircle2 className="size-3.5" aria-hidden="true" />
@@ -397,6 +406,22 @@ export default function VerifikasiDetailPage() {
                 </p>
               </div>
             )}
+
+            {!statusTerkunci && semuaDiterima && (
+              <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-[12px] font-semibold text-emerald-900 ring-1 ring-emerald-700/15">
+                <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                <span>
+                  Semua dokumen sudah diterima. Terima atau tolak pelamar dilakukan di menu
+                  Konfirmasi.
+                </span>
+                <Link
+                  to={`/perusahaan/konfirmasi/${id}`}
+                  className="font-bold underline underline-offset-2"
+                >
+                  Buka Konfirmasi
+                </Link>
+              </div>
+            )}
           </Panel>
 
           <Panel
@@ -415,7 +440,7 @@ export default function VerifikasiDetailPage() {
                   <DokumenVerifikasiCard
                     key={item.jenis}
                     dokumen={item}
-                    disabled={dibatalkan}
+                    disabled={statusTerkunci}
                     pendingAction={pendingAction}
                     downloading={downloading === item.jenis}
                     onLihat={setPratinjau}
@@ -431,7 +456,7 @@ export default function VerifikasiDetailPage() {
             )}
           </Panel>
 
-          <div className="grid gap-5 xl:grid-cols-[0.95fr_1.05fr]">
+          <div className="grid items-start gap-5 xl:grid-cols-[0.95fr_1.05fr]">
             <div className="space-y-5">
               <ProfilPelamar siswa={siswa} />
 

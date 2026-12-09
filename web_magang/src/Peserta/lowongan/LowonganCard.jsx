@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowUpRight,
+  Ban,
   Building2,
   CalendarClock,
   CircleCheck,
@@ -25,6 +26,7 @@ const ikonLamaran = {
   warning: Clock,
   info: Clock,
   danger: CircleX,
+  neutral: Ban,
 };
 
 const gayaLamaran = {
@@ -32,6 +34,7 @@ const gayaLamaran = {
   warning: "bg-amber-50 text-amber-900 ring-amber-700/15",
   info: "bg-sky-50 text-sky-900 ring-sky-700/15",
   danger: "bg-red-50 text-red-800 ring-red-600/15",
+  neutral: "bg-ink/5 text-moss ring-ink/10",
 };
 
 function Logo({ lowongan }) {
@@ -70,13 +73,20 @@ export default function LowonganCard({ lowongan }) {
   const status = statusLowongan(lowongan);
   const sudahMelamar = Boolean(lowongan.sudah_mendaftar ?? lowongan.sudah_daftar);
   const statusLamaran = lowongan.status_lamaran ?? null;
-  const infoLamaran = lamaranInfo[statusLamaran] ?? {
+  const lamaranTampil =
+    statusLamaran && statusLamaran !== "dibatalkan"
+      ? statusLamaran
+      : lowongan.pernah_ditolak
+        ? "ditolak"
+        : null;
+  const adaLamaran = Boolean(lamaranTampil) || (sudahMelamar && !statusLamaran);
+  const infoLamaran = lamaranInfo[lamaranTampil] ?? {
     label: "Pendaftaran diajukan",
-    tone: "success",
+    tone: "neutral",
   };
   const IkonLamaran = ikonLamaran[infoLamaran.tone] ?? CircleCheck;
   const bisaMelamar =
-    !sudahMelamar &&
+    !adaLamaran &&
     (typeof lowongan.bisa_dilamar === "boolean"
       ? lowongan.bisa_dilamar
       : status === "aktif" && !penuh);
@@ -190,7 +200,7 @@ export default function LowonganCard({ lowongan }) {
         </Link>
 
         <div className="relative z-20 mt-3">
-          {sudahMelamar ? (
+          {adaLamaran ? (
             <div
               className={`flex items-center gap-2 rounded-2xl px-3.5 py-2.5 ring-1 ${gayaLamaran[infoLamaran.tone]}`}
             >

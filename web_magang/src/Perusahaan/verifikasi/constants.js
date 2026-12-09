@@ -5,6 +5,7 @@ export const statusVerifikasiOptions = [
   { value: "perlu_perbaikan", label: "Perlu perbaikan" },
   { value: "diterima", label: "Diterima" },
   { value: "ditolak", label: "Ditolak" },
+  { value: "dibatalkan", label: "Dibatalkan" },
 ];
 
 const statusVerifikasiMeta = {

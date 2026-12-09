@@ -1,3 +1,5 @@
+import { pesanErrorRamah } from "./errorMessage";
+
 export function parseValidationError(error, fallback = "Terjadi kesalahan. Silakan coba lagi.") {
   const payload = error?.response?.data;
   const fields = {};
@@ -12,7 +14,7 @@ export function parseValidationError(error, fallback = "Terjadi kesalahan. Silak
   }
 
   return {
-    message: payload?.message ?? fallback,
+    message: pesanErrorRamah(payload?.message, fallback),
     fields,
   };
 }

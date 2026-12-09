@@ -1,43 +1,41 @@
 import { useEffect, useState } from "react";
 import { Building2, CircleAlert, Loader2, UserRound, X } from "lucide-react";
-import FieldError from "../../Auth/components/FieldError";
 import PasswordField from "../../Auth/components/PasswordField";
 import TextField from "../../Auth/components/TextField";
-import DatePicker from "../../components/ui/DatePicker";
+import PhotoPreviewDialog from "../../components/ui/PhotoPreviewDialog";
 import SelectInput from "../../components/ui/SelectInput";
-import TextAreaField from "../../components/ui/TextAreaField";
-import { parseValidationError } from "../../lib/validationError";
 import { formatTanggal } from "../../lib/format";
-import {
-  buildSiswaPayload,
-  getSiswa,
-  resolveFotoUrl,
-  updateSiswa,
-  uploadSiswaFoto,
-} from "./api";
-import { emptySiswaForm, genderOptions, statusOptions, toSiswaForm } from "./constants";
+import { parseValidationError } from "../../lib/validationError";
+import { buildSiswaPayload, getSiswa, resolveFotoUrl, updateSiswa } from "./api";
+import { emptySiswaForm, statusOptions, toSiswaForm } from "./constants";
 import { validateSiswa } from "./validation";
-
-const FOTO_ACCEPT = ".jpg,.jpeg,.png,image/jpeg,image/png";
-const FOTO_MAX_SIZE = 2 * 1024 * 1024;
 
 function FormSkeleton() {
   return (
     <div className="space-y-4">
-      {Array.from({ length: 8 }).map((_, index) => (
+      {Array.from({ length: 6 }).map((_, index) => (
         <div key={index} className="h-12 animate-pulse rounded-2xl bg-cream-deep/60" />
       ))}
     </div>
   );
 }
 
-export default function SiswaFormDrawer({ siswaId, onClose, onSaved, onFotoUploaded }) {
+function ReadOnlyField({ label, value }) {
+  return (
+    <div className="rounded-xl border border-ink/5 bg-cream/40 px-3.5 py-2.5">
+      <p className="text-[10.5px] font-bold tracking-[0.08em] text-moss/70 uppercase">{label}</p>
+      <p className="mt-0.5 text-[13px] font-semibold break-words text-ink">{value || "—"}</p>
+    </div>
+  );
+}
+
+export default function SiswaFormDrawer({ siswaId, onClose, onSaved }) {
   const [values, setValues] = useState(emptySiswaForm);
   const [detail, setDetail] = useState(null);
   const [remoteFoto, setRemoteFoto] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [uploadingFoto, setUploadingFoto] = useState(false);
+  const [fotoOpen, setFotoOpen] = useState(false);
   const [formError, setFormError] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
 
@@ -77,35 +75,6 @@ export default function SiswaFormDrawer({ siswaId, onClose, onSaved, onFotoUploa
     setFieldErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
   };
 
-  const handleFoto = async (event) => {
-    const file = event.target.files?.[0] ?? null;
-    event.target.value = "";
-
-    if (!file) return;
-
-    if (file.size > FOTO_MAX_SIZE) {
-      setFieldErrors((current) => ({ ...current, foto: "Ukuran foto maksimal 2 MB." }));
-      return;
-    }
-
-    setUploadingFoto(true);
-    setFieldErrors((current) => ({ ...current, foto: undefined }));
-
-    try {
-      const siswa = await uploadSiswaFoto(siswaId, file);
-      setRemoteFoto(resolveFotoUrl(siswa));
-      onFotoUploaded("Foto siswa berhasil diperbarui.");
-    } catch (error) {
-      const parsed = parseValidationError(error);
-      setFieldErrors((current) => ({
-        ...current,
-        foto: parsed.fields.foto ?? parsed.message,
-      }));
-    } finally {
-      setUploadingFoto(false);
-    }
-  };
-
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -140,6 +109,7 @@ export default function SiswaFormDrawer({ siswaId, onClose, onSaved, onFotoUploa
       setSaving(false);
     }
   };
+
   const preview = remoteFoto;
 
   return (
@@ -157,7 +127,7 @@ export default function SiswaFormDrawer({ siswaId, onClose, onSaved, onFotoUploa
               Data siswa
             </p>
             <h2 className="mt-1 text-[17px] font-extrabold tracking-tight text-ink">
-              Ubah data siswa
+              Data akademik siswa
             </h2>
           </div>
           <button
@@ -186,39 +156,25 @@ export default function SiswaFormDrawer({ siswaId, onClose, onSaved, onFotoUploa
                 <div className="flex items-center gap-4 rounded-2xl border border-ink/5 bg-white/60 p-3.5">
                   <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-cream-deep text-moss">
                     {preview ? (
-                      <img src={preview} alt="Foto siswa" className="size-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => setFotoOpen(true)}
+                        aria-label="Perbesar foto siswa"
+                        className="size-full cursor-zoom-in"
+                      >
+                        <img src={preview} alt="" className="size-full object-cover" />
+                      </button>
                     ) : (
                       <UserRound className="size-7" aria-hidden="true" />
                     )}
                   </span>
                   <div className="min-w-0">
                     <p className="text-[12.5px] font-bold text-ink">Foto siswa</p>
-                    <p className="mt-0.5 text-[11.5px] text-moss">
-                      JPG atau PNG, maksimal 2 MB. Foto langsung tersimpan setelah dipilih.
+                    <p className="mt-0.5 text-[11.5px] leading-relaxed text-moss">
+                      Foto diunggah dan diubah oleh siswa melalui halaman profil.
                     </p>
-                    <input
-                      id="siswa-foto"
-                      type="file"
-                      accept={FOTO_ACCEPT}
-                      onChange={handleFoto}
-                      disabled={uploadingFoto}
-                      className="sr-only"
-                    />
-                    <label
-                      htmlFor="siswa-foto"
-                      aria-disabled={uploadingFoto}
-                      className={`mt-2 inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3 py-1.5 text-[11.5px] font-bold transition ${
-                        uploadingFoto
-                          ? "cursor-not-allowed text-moss/50"
-                          : "cursor-pointer text-moss hover:text-ink"
-                      }`}
-                    >
-                      {uploadingFoto && <Loader2 className="size-3 animate-spin" aria-hidden="true" />}
-                      {uploadingFoto ? "Mengunggah..." : preview ? "Ganti foto" : "Unggah foto"}
-                    </label>
                   </div>
                 </div>
-                <FieldError id="siswa-foto-error">{fieldErrors.foto}</FieldError>
 
                 {detail?.tempat_magang && (
                   <div className="rounded-2xl border border-emerald-700/15 bg-emerald-50/60 p-3.5">
@@ -241,102 +197,68 @@ export default function SiswaFormDrawer({ siswaId, onClose, onSaved, onFotoUploa
                   </div>
                 )}
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <TextField
-                    id="siswa-nama"
-                    label="Nama lengkap"
-                    value={values.nama_lengkap}
-                    onChange={(event) => updateField("nama_lengkap", event.target.value)}
-                    error={fieldErrors.nama_lengkap}
-                  />
-                  <TextField
-                    id="siswa-nis"
-                    label="NIS"
-                    value={values.nis}
-                    onChange={(event) => updateField("nis", event.target.value)}
-                    error={fieldErrors.nis}
-                  />
-                  <SelectInput
-                    id="siswa-jenis-kelamin"
-                    label="Jenis kelamin"
-                    value={values.jenis_kelamin}
-                    onChange={(value) => updateField("jenis_kelamin", value)}
-                    options={genderOptions}
-                    error={fieldErrors.jenis_kelamin}
-                  />
-                  <SelectInput
-                    id="siswa-status"
-                    label="Status akun"
-                    value={values.status}
-                    onChange={(value) => updateField("status", value)}
-                    options={statusOptions}
-                    error={fieldErrors.status}
-                    hint="Menonaktifkan akun akan mengakhiri semua sesi login siswa."
-                  />
-                  <TextField
-                    id="siswa-kelas"
-                    label="Kelas"
-                    value={values.kelas}
-                    onChange={(event) => updateField("kelas", event.target.value)}
-                    error={fieldErrors.kelas}
-                  />
-                  <TextField
-                    id="siswa-jurusan"
-                    label="Jurusan"
-                    value={values.jurusan}
-                    onChange={(event) => updateField("jurusan", event.target.value)}
-                    error={fieldErrors.jurusan}
-                  />
-                  <TextField
-                    id="siswa-tempat-lahir"
-                    label="Tempat lahir"
-                    value={values.tempat_lahir}
-                    onChange={(event) => updateField("tempat_lahir", event.target.value)}
-                    error={fieldErrors.tempat_lahir}
-                  />
-                  <DatePicker
-                    id="siswa-tanggal-lahir"
-                    label="Tanggal lahir"
-                    value={values.tanggal_lahir}
-                    onChange={(value) => updateField("tanggal_lahir", value)}
-                    error={fieldErrors.tanggal_lahir}
-                  />
-                  <TextField
-                    id="siswa-email"
-                    label="Email"
-                    type="email"
-                    value={values.email}
-                    onChange={(event) => updateField("email", event.target.value)}
-                    error={fieldErrors.email}
-                  />
-                  <TextField
-                    id="siswa-username"
-                    label="Username"
-                    value={values.username}
-                    onChange={(event) => updateField("username", event.target.value)}
-                    error={fieldErrors.username}
-                  />
-                  <TextField
-                    id="siswa-telepon"
-                    label="No. telepon"
-                    value={values.no_telepon}
-                    onChange={(event) => updateField("no_telepon", event.target.value)}
-                    error={fieldErrors.no_telepon}
-                  />
+                <div className="rounded-2xl border border-ink/5 bg-white/60 p-4">
+                  <p className="text-[12.5px] font-bold text-ink">Data akademik</p>
+                  <p className="mt-0.5 text-[11.5px] leading-relaxed text-moss">
+                    Bagian ini dikelola admin. Perubahan langsung tersimpan setelah tombol simpan
+                    ditekan.
+                  </p>
+                  <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                    <TextField
+                      id="siswa-nis"
+                      label="NIS"
+                      value={values.nis}
+                      onChange={(event) => updateField("nis", event.target.value)}
+                      error={fieldErrors.nis}
+                    />
+                    <SelectInput
+                      id="siswa-status"
+                      label="Status akun"
+                      value={values.status}
+                      onChange={(value) => updateField("status", value)}
+                      options={statusOptions}
+                      error={fieldErrors.status}
+                      hint="Menonaktifkan akun akan mengakhiri semua sesi login siswa."
+                    />
+                    <TextField
+                      id="siswa-kelas"
+                      label="Kelas"
+                      value={values.kelas}
+                      onChange={(event) => updateField("kelas", event.target.value)}
+                      error={fieldErrors.kelas}
+                    />
+                    <TextField
+                      id="siswa-jurusan"
+                      label="Jurusan"
+                      value={values.jurusan}
+                      onChange={(event) => updateField("jurusan", event.target.value)}
+                      error={fieldErrors.jurusan}
+                    />
+                  </div>
                 </div>
 
-                <TextAreaField
-                  id="siswa-alamat"
-                  label="Alamat"
-                  rows={3}
-                  value={values.alamat}
-                  onChange={(event) => updateField("alamat", event.target.value)}
-                  error={fieldErrors.alamat}
-                />
+                <div className="rounded-2xl border border-ink/5 bg-white/60 p-4">
+                  <p className="text-[12.5px] font-bold text-ink">Data pribadi siswa</p>
+                  <p className="mt-0.5 text-[11.5px] leading-relaxed text-moss">
+                    Diisi siswa melalui halaman profil. Admin hanya dapat melihat.
+                  </p>
+                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                    <ReadOnlyField label="Nama lengkap" value={values.nama_lengkap} />
+                    <ReadOnlyField label="Email" value={values.email} />
+                    <ReadOnlyField label="Username" value={values.username} />
+                    <ReadOnlyField label="Jenis kelamin" value={values.jenis_kelamin} />
+                    <ReadOnlyField label="Tempat lahir" value={values.tempat_lahir} />
+                    <ReadOnlyField label="Tanggal lahir" value={formatTanggal(values.tanggal_lahir)} />
+                    <ReadOnlyField label="No. telepon" value={values.no_telepon} />
+                  </div>
+                  <div className="mt-2.5">
+                    <ReadOnlyField label="Alamat" value={values.alamat} />
+                  </div>
+                </div>
 
                 <div className="rounded-2xl border border-ink/5 bg-white/60 p-3.5">
-                  <p className="text-[12.5px] font-bold text-ink">Ganti kata sandi</p>
-                  <p className="mt-0.5 mb-3 text-[11.5px] text-moss">
+                  <p className="text-[12.5px] font-bold text-ink">Atur ulang kata sandi</p>
+                  <p className="mt-0.5 mb-3 text-[11.5px] leading-relaxed text-moss">
                     Kosongkan jika tidak ingin mengubah. Mengganti kata sandi akan mengakhiri semua
                     sesi login siswa.
                   </p>
@@ -384,6 +306,10 @@ export default function SiswaFormDrawer({ siswaId, onClose, onSaved, onFotoUploa
           </div>
         </form>
       </div>
+
+      {fotoOpen && preview && (
+        <PhotoPreviewDialog src={preview} onClose={() => setFotoOpen(false)} />
+      )}
     </div>
   );
 }

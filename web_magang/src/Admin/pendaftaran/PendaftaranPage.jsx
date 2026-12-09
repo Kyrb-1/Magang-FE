@@ -17,6 +17,7 @@ import useApiResource from "../../hooks/useApiResource";
 import useDebouncedValue from "../../hooks/useDebouncedValue";
 import usePageTitle from "../../hooks/usePageTitle";
 import { perPageOptions } from "../../lib/options";
+import PendaftaranDetailDrawer from "./PendaftaranDetailDrawer";
 import PendaftaranTable from "./PendaftaranTable";
 import { listPendaftaran } from "./api";
 import { statusFilterOptions } from "./constants";
@@ -39,6 +40,7 @@ export default function PendaftaranPage() {
   const [status, setStatus] = useState("");
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
+  const [detailId, setDetailId] = useState(null);
 
   const debouncedSearch = useDebouncedValue(search);
 
@@ -190,6 +192,7 @@ export default function PendaftaranPage() {
             error={error}
             hasFilter={hasFilter}
             onRetry={reload}
+            onDetail={(pendaftaran) => setDetailId(pendaftaran.id)}
           />
         </div>
 
@@ -225,6 +228,14 @@ export default function PendaftaranPage() {
           </div>
         )}
       </Panel>
+
+      {detailId && (
+        <PendaftaranDetailDrawer
+          key={detailId}
+          pendaftaranId={detailId}
+          onClose={() => setDetailId(null)}
+        />
+      )}
     </div>
   );
 }

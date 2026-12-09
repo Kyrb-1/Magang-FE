@@ -137,7 +137,7 @@ export default function LowonganPage() {
     setHapusError("");
     setTargetStatus({ lowongan, status });
   };
-
+  
   const targetLowongan = targetStatus?.lowongan ?? null;
   const akanDitutup = targetStatus?.status === "tutup";
 
@@ -192,7 +192,7 @@ export default function LowonganPage() {
             <Search
               className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-moss/70"
               aria-hidden="true"
-            /> j            <input
+            /><input
               type="search"
               value={search}
               onChange={(event) => {
@@ -239,11 +239,6 @@ export default function LowonganPage() {
           )}
         </div>
 
-        as,d,w;sd,flladslwz++=/for await (const lslwols,w;<l />mcn,a
-        <fa>adhdNSAJOhdansank,f,wlslalksakwkdM</fa> of object) {
-          
-        }
-
         <div className="mt-4">
           <LowonganTable
             items={items}
@@ -258,7 +253,7 @@ export default function LowonganPage() {
               setTargetHapus(lowongan);
             }}
           />
-        </div>my sugar
+        </div>
 
         {!loading && !error && total > 0 && (
           <div className="mt-4 flex flex-col gap-3 border-t border-ink/5 pt-4 sm:flex-row sm:items-center sm:justify-between">
@@ -344,7 +339,6 @@ export default function LowonganPage() {
         onConfirm={konfirmasiStatus}
         onClose={() => {
           if (mengubahStatus) return;
-                                                                                                                                                                     faeFda
           setTargetStatus(null);
           setStatusError("");
         }}

@@ -1,4 +1,4 @@
-import { CircleAlert, X } from "lucide-react";
+import { CircleAlert, Lock, X } from "lucide-react";
 import ToastNotice from "../../components/ui/ToastNotice";
 
 export function SuccessNotice({ message, onClose }) {
@@ -22,6 +22,17 @@ export function InlineError({ message, onClose }) {
           <X className="size-3.5" aria-hidden="true" />
         </button>
       )}
+    </div>
+  );
+}
+
+export function InlineInfo({ message }) {
+  if (!message) return null;
+
+  return (
+    <div className="flex items-start gap-2.5 rounded-2xl border border-ink/10 bg-cream/70 px-4 py-3">
+      <Lock className="mt-0.5 size-4 shrink-0 text-moss" aria-hidden="true" />
+      <p className="flex-1 text-[12.5px] leading-relaxed font-semibold text-moss">{message}</p>
     </div>
   );
 }

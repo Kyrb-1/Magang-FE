@@ -82,7 +82,7 @@ export default function ProfilPage() {
           </button>
         </div>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[1.4fr_0.6fr]">
+        <div className="grid items-start gap-5 lg:grid-cols-[1.4fr_0.6fr]">
           <Panel
             title="Informasi perusahaan"
             description="Nama dan logo ikut tersinkron ke semua lowongan Anda."

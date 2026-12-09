@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Clock3, CircleAlert, History, Search, Undo2, X } from "lucide-react";
+import { Clock3, CircleAlert, History, Search, Undo2 } from "lucide-react";
 import EmptyState from "../../components/ui/EmptyState";
 import SelectMenu from "../../components/ui/SelectMenu";
 import StatusPill from "../../components/ui/StatusPill";
@@ -8,6 +8,7 @@ import ToastNotice from "../../components/ui/ToastNotice";
 import useApiResource from "../../hooks/useApiResource";
 import usePageTitle from "../../hooks/usePageTitle";
 import { formatWaktu } from "../../lib/format";
+import { pesanErrorRamah } from "../../lib/errorMessage";
 import { parseValidationError } from "../../lib/validationError";
 import { batalLamaran, getRiwayatLamaran } from "./api";
 import {
@@ -92,7 +93,13 @@ export default function RiwayatPage() {
       setNotice(payload?.message ?? "Lamaran dibatalkan.");
       reload();
     } catch (err) {
-      setBatalError(parseValidationError(err).message);
+      const gagalServer = Number(err?.response?.status) >= 500;
+
+      setBatalError(
+        gagalServer
+          ? "Lamaran belum bisa dibatalkan saat ini. Silakan coba lagi beberapa saat lagi."
+          : parseValidationError(err).message,
+      );
     } finally {
       setBatalPendingId(null);
     }
@@ -155,15 +162,6 @@ export default function RiwayatPage() {
           ariaLabel="Urutkan riwayat lamaran"
           className="lg:w-[190px]"
         />
-
-        <FooterButton disabled={hasFilter} onClick={() => {
-          setQ("");
-          setStatus("");
-          setPage(1);
-        }}>
-          <X className="size-3.5" aria-hidden="true" />
-          Reset filter
-        </FooterButton>
       </div>
 
       {batalError && (
@@ -184,8 +182,10 @@ export default function RiwayatPage() {
             Riwayat lamaran gagal dimuat
           </p>
           <p className="mt-1 text-[12.5px] leading-relaxed text-amber-800">
-            {error?.response?.data?.message ??
-              "Periksa koneksi ke server lalu coba lagi."}
+            {pesanErrorRamah(
+              error?.response?.data?.message,
+              "Riwayat lamaran gagal dimuat. Periksa koneksi ke server lalu coba lagi.",
+            )}
           </p>
           <button
             type="button"

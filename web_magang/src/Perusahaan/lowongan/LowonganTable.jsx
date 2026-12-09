@@ -87,11 +87,11 @@ export default function LowonganTable({
         <thead>
           <tr className="text-[10.5px] font-bold tracking-[0.1em] text-moss/70 uppercase">
             <th className="px-4 pb-1 font-bold">Lowongan</th>
-            <th className="px-4 pb-1 font-bold">Penempatan</th>
-            <th className="px-4 pb-1 font-bold">Periode</th>
-            <th className="px-4 pb-1 font-bold">Kuota</th>
-            <th className="px-4 pb-1 font-bold">Status</th>
-            <th className="px-4 pb-1 text-right font-bold">Aksi</th>
+            <th className="px-4 pb-1 font-bold whitespace-nowrap">Penempatan</th>
+            <th className="px-4 pb-1 font-bold whitespace-nowrap">Periode</th>
+            <th className="px-4 pb-1 font-bold whitespace-nowrap">Kuota</th>
+            <th className="w-px px-4 pb-1 font-bold whitespace-nowrap">Status</th>
+            <th className="w-px px-4 pb-1 text-right font-bold whitespace-nowrap">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -119,7 +119,7 @@ export default function LowonganTable({
                     </div>
                   </div>
                 </td>
-                <td className={cellClass}>
+                <td className={`${cellClass} whitespace-nowrap`}>
                   <p className="text-[12.5px] font-bold text-ink">{lowongan.lokasi || "—"}</p>
                   <p className="mt-0.5 truncate text-[11.5px] text-moss">
                     {[
@@ -130,7 +130,7 @@ export default function LowonganTable({
                       .join(" • ") || "—"}
                   </p>
                 </td>
-                <td className={cellClass}>
+                <td className={`${cellClass} whitespace-nowrap`}>
                   <p className="text-[12px] font-bold text-ink">
                     {formatTanggal(lowongan.tanggal_buka)} – {formatTanggal(lowongan.tanggal_tutup)}
                   </p>
@@ -145,7 +145,7 @@ export default function LowonganTable({
 
                   </p>
                 </td>
-                <td className={cellClass}>
+                <td className={`${cellClass} whitespace-nowrap`}>
                   <p className="text-[12.5px] font-bold text-ink">
                     {terisi} / {kuota}
                   </p>
@@ -153,10 +153,10 @@ export default function LowonganTable({
                     {sisaKuota > 0 ? `Sisa ${sisaKuota} kursi` : "Kuota penuh"}
                   </p>
                 </td>
-                <td className={cellClass}>
+                <td className={`${cellClass} w-px whitespace-nowrap`}>
                   <StatusPill tone={pill.tone}>{pill.label}</StatusPill>
                 </td>
-                <td className={`${cellClass} rounded-r-2xl border-r`}>
+                <td className={`${cellClass} w-px rounded-r-2xl border-r whitespace-nowrap`}>
                   <div className="flex items-center justify-end gap-1.5">
                     <Link
                       to={`/perusahaan/pendaftaran?lowongan=${lowongan.id}`}

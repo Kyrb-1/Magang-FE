@@ -1,4 +1,5 @@
 import axios from "axios";
+import { pesanErrorRamah } from "./errorMessage";
 import { clearSession, getSession } from "./session";
 
 const PUBLIC_ENDPOINTS = [
@@ -35,6 +36,12 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401 && !isPublicEndpoint(error.config?.url)) {
       clearSession();
+    }
+
+    const payload = error.response?.data;
+
+    if (payload && typeof payload === "object" && typeof payload.message === "string") {
+      payload.message = pesanErrorRamah(payload.message);
     }
 
     return Promise.reject(error);

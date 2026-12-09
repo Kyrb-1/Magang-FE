@@ -4,7 +4,6 @@ import {
   CircleAlert,
   Loader2,
   Mail,
-  ShieldCheck,
   UserRound,
 } from "lucide-react";
 import FieldError from "../../Auth/components/FieldError";
@@ -15,9 +14,7 @@ import InfoRow from "../../components/ui/InfoRow";
 import Panel from "../../components/ui/Panel";
 import PhotoPreviewDialog from "../../components/ui/PhotoPreviewDialog";
 import SelectInput from "../../components/ui/SelectInput";
-import StatusPill from "../../components/ui/StatusPill";
 import TextAreaField from "../../components/ui/TextAreaField";
-import { fieldKurang, labelField } from "../../lib/profilSiswa";
 import { parseValidationError } from "../../lib/validationError";
 import useApiResource from "../../hooks/useApiResource";
 import {
@@ -92,8 +89,6 @@ export default function ProfilForm({
   );
 
   const foto = fotoRusak ? null : fotoPreview;
-  const kurang = fieldKurang(values);
-  const lengkap = kurang.length === 0;
   const updateField = (field, value) => {
     setValues((current) => ({ ...current, [field]: value }));
     setFieldErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
@@ -196,7 +191,7 @@ export default function ProfilForm({
 
   return (
     <>
-    <div className="grid gap-5 lg:grid-cols-[1.4fr_0.6fr]">
+    <div className="grid items-start gap-5 lg:grid-cols-[1.4fr_0.6fr]">
       <Panel
         title={hasProfil ? "Data siswa" : "Lengkapi profil"}
         description={
@@ -354,7 +349,6 @@ export default function ProfilForm({
               getOptionLabel={labelSekolah}
               getOptionDescription={detailSekolah}
               placeholder="Cari nama, NPSN, atau wilayah sekolah"
-              hint="Hasil mencakup SMA/SMK dan dapat dicari melalui nama, NPSN, kabupaten/kota, atau provinsi."
               error={fieldErrors.asal_sekolah}
             />
             {tahunAjaranResource.error && opsiTahunAjaran.length === 0 ? (
@@ -430,48 +424,6 @@ export default function ProfilForm({
             <PasswordForm onSaved={(message) => onSaved(message, null)} />
           </Panel>
         )}
-
-        <Panel title="Kelengkapan profil">
-          <StatusPill tone={lengkap ? "success" : "warning"}>
-            {lengkap ? "Lengkap" : "Belum lengkap"}
-          </StatusPill>
-          {lengkap ? (
-            <p className="mt-3 text-[11.5px] leading-relaxed text-moss">
-              Semua data wajib sudah terisi. Simpan perubahan agar data terbaru dipakai saat
-              melamar.
-            </p>
-          ) : (
-            <>
-              <p className="mt-3 text-[11.5px] leading-relaxed text-moss">
-                Lengkapi data berikut agar dapat mengirim lamaran:
-              </p>
-              <ul className="mt-2 space-y-1.5">
-                {kurang.map((kunci) => (
-                  <li
-                    key={kunci}
-                    className="flex items-start gap-2 text-[11.5px] font-semibold text-amber-900"
-                  >
-                    <span
-                      className="mt-1.5 size-1.5 shrink-0 rounded-full bg-amber-700"
-                      aria-hidden="true"
-                    />
-                    {labelField(kunci)}
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </Panel>
-
-        <Panel title="Catatan">
-          <p className="flex items-start gap-2 text-[11.5px] leading-relaxed text-moss">
-            <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-emerald-700" aria-hidden="true" />
-            NISN terdiri dari 10 angka. Tahun ajaran harus berurutan, misalnya 2026/2027.
-          </p>
-          <p className="mt-2 text-[11.5px] leading-relaxed text-moss">
-            Perubahan nama lengkap dan nomor telepon ikut memperbarui data akun login.
-          </p>
-        </Panel>
       </div>
     </div>
     {fotoCrop && (

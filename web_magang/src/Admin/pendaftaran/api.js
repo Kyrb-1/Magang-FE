@@ -26,6 +26,12 @@ export async function listPendaftaran({ search, status, perPage, page } = {}) {
   };
 }
 
+export async function getPendaftaran(id) {
+  const { data } = await api.get(`${ENDPOINT}/${id}`);
+
+  return data.data ?? null;
+}
+
 function readRingkasan(ringkasan) {
   if (!ringkasan) return emptyRingkasan;
 

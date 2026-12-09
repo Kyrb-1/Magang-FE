@@ -1,4 +1,5 @@
 import api from "../../lib/api";
+import { riwayatStatusLabel } from "./constants";
 
 export async function getRiwayatLamaran(params = {}) {
   const { data } = await api.get("/peserta/lamaran/riwayat", {
@@ -46,5 +47,30 @@ export async function kirimLamaran(lowonganId, files, motivasi = "") {
 export async function getTimelineLamaran(lamaranId) {
   const { data } = await api.get(`/peserta/lamaran/${lamaranId}/timeline`);
 
-  return data.data ?? null;
+  const payload = data.data ?? null;
+
+  if (!payload) return null;
+
+  const statusSaatIni = payload.status_saat_ini ?? payload.status_lamaran ?? null;
+
+  return {
+    ...payload,
+    status_saat_ini: statusSaatIni,
+    status_label: payload.status_label ?? riwayatStatusLabel[statusSaatIni] ?? statusSaatIni,
+    timeline: bacaTimeline(payload),
+  };
+}
+
+function bacaTimeline(payload) {
+  if (Array.isArray(payload.timeline)) return payload.timeline;
+
+  const riwayat = Array.isArray(payload.riwayat) ? payload.riwayat : [];
+
+  return riwayat.map((item) => ({
+    status: item.status_baru ?? item.status ?? null,
+    status_sebelumnya: item.status_lama ?? item.status_sebelumnya ?? null,
+    catatan: item.catatan ?? null,
+    waktu: item.waktu ?? null,
+    oleh: item.oleh ?? null,
+  }));
 }

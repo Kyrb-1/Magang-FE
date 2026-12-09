@@ -38,8 +38,15 @@ export async function mulaiVerifikasi(id) {
   return data;
 }
 
+const SLUG_DOKUMEN = {
+  cv: "cv",
+  surat_pengantar: "surat-pengantar",
+  dokumen_pendukung: "dokumen-pendukung",
+};
+
 export async function ubahStatusDokumen(id, jenis, payload) {
-  const { data } = await api.patch(`${ENDPOINT}/${id}/dokumen/${jenis}`, payload);
+  const slug = SLUG_DOKUMEN[jenis] ?? String(jenis).replace(/_/g, "-");
+  const { data } = await api.patch(`${ENDPOINT}/${id}/dokumen/${slug}`, payload);
 
   return data;
 }

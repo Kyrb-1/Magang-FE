@@ -1,27 +1,10 @@
 import api from "../../lib/api";
-import { normalizePhone } from "../../Auth/validation";
+import { resolveStorageUrl } from "../../lib/storage";
 
 const ENDPOINT = "/admin/siswa";
 const SEARCH_ENDPOINT = "/admin/siswa/cari";
 
-const TEXT_FIELDS = [
-  "nama_lengkap",
-  "nis",
-  "jenis_kelamin",
-  "kelas",
-  "jurusan",
-  "tempat_lahir",
-  "tanggal_lahir",
-  "email",
-  "username",
-  "no_telepon",
-  "status",
-  "alamat",
-];
-
-function apiOrigin() {
-  return (api.defaults.baseURL ?? "").replace(/\/api\/?$/, "");
-}
+const FIELD_AKADEMIK = ["nis", "kelas", "jurusan", "status"];
 
 export async function listSiswa({ search, kelas, jurusan, perPage, page }) {
   const params = { per_page: perPage, page };
@@ -51,9 +34,8 @@ export function buildSiswaPayload(values) {
   const payload = new FormData();
   payload.append("_method", "PUT");
 
-  TEXT_FIELDS.forEach((field) => {
-    const value = values[field] ?? "";
-    payload.append(field, field === "no_telepon" ? normalizePhone(value) : value);
+  FIELD_AKADEMIK.forEach((field) => {
+    payload.append(field, values[field] ?? "");
   });
 
   if (values.password) {
@@ -62,14 +44,6 @@ export function buildSiswaPayload(values) {
   }
 
   return payload;
-}
-
-export async function uploadSiswaFoto(id, file) {
-  const payload = new FormData();
-  payload.append("foto", file);
-
-  const { data } = await api.post(`${ENDPOINT}/${id}/foto`, payload);
-  return data.data;
 }
 
 export async function updateSiswa(id, payload) {
@@ -83,7 +57,13 @@ export async function deleteSiswa(id) {
 }
 
 export function resolveFotoUrl(siswa) {
-  if (!siswa?.foto) return null;
+  if (!siswa) return null;
+  if (siswa.foto_url) return resolveStorageUrl(siswa.foto_url);
 
-  return `${apiOrigin()}/storage/${siswa.foto}`;
+  const foto = siswa.foto;
+  if (!foto) return null;
+
+  const teks = String(foto);
+
+  return resolveStorageUrl(teks.startsWith("storage/") ? teks : `storage/${teks}`);
 }

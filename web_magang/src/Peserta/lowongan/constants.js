@@ -15,6 +15,7 @@ export const lamaranInfo = {
   diproses: { label: "Lamaran sedang diproses", tone: "info" },
   diterima: { label: "Lamaran diterima", tone: "success" },
   ditolak: { label: "Lamaran ditolak", tone: "danger" },
+  dibatalkan: { label: "Lamaran dibatalkan", tone: "neutral" },
 };
 
 export const statusFilterOptions = [

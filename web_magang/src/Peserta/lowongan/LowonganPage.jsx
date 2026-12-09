@@ -13,7 +13,7 @@ import { sortOptions, statusFilterOptions } from "./constants";
 const inputClass =
   "h-11 w-full rounded-full border border-ink/10 bg-white px-4 text-[13px] text-ink transition placeholder:text-moss/50 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 focus:outline-none";
 
-const fetchLowongan = () => listLowonganPeserta();
+const fetchLowongan = () => listLowonganPeserta({ status: "semua" });
 
 function CardSkeleton() {
   return (
@@ -105,7 +105,8 @@ export default function LowonganPage() {
         <Info className="mt-0.5 size-4 shrink-0 text-moss" aria-hidden="true" />
         <p className="text-[12.5px] leading-relaxed text-moss">
           Pilih lowongan yang masih dibuka lalu ajukan lamaran. Pastikan profil siswa dan dokumen
-          sudah lengkap. Lamaran yang sudah dikirim tidak dapat diajukan ulang.
+          sudah lengkap. Lamaran yang masih berjalan atau sudah diterima tidak dapat diajukan ulang,
+          sedangkan lamaran yang dibatalkan bisa diajukan lagi selama lowongan masih dibuka.
         </p>
       </div>
 

@@ -46,10 +46,10 @@ export default function VerifikasiTable({ items, loading, hasFilter, judulMap })
           <tr className="text-[10.5px] font-bold tracking-[0.1em] text-moss/70 uppercase">
             <th className="px-4 pb-1 font-bold">Pelamar</th>
             <th className="px-4 pb-1 font-bold">Lowongan</th>
-            <th className="px-4 pb-1 font-bold">Tanggal daftar</th>
-            <th className="px-4 pb-1 font-bold">Dokumen</th>
-            <th className="px-4 pb-1 font-bold">Status verifikasi</th>
-            <th className="px-4 pb-1 font-bold">
+            <th className="px-4 pb-1 font-bold whitespace-nowrap">Tanggal daftar</th>
+            <th className="px-4 pb-1 font-bold whitespace-nowrap">Dokumen</th>
+            <th className="w-px px-4 pb-1 font-bold whitespace-nowrap">Status verifikasi</th>
+            <th className="w-px px-4 pb-1 font-bold whitespace-nowrap">
               <span className="sr-only">Aksi</span>
             </th>
           </tr>
@@ -58,10 +58,16 @@ export default function VerifikasiTable({ items, loading, hasFilter, judulMap })
           {items.map((lamaran) => {
             const siswa = lamaran.siswa;
             const judul = cariJudulLowongan(judulMap, lamaran.lowongan);
-            const status = readStatusVerifikasi(
-              lamaran.status_verifikasi,
-              lamaran.status_verifikasi_label,
-            );
+            const statusLamaran = String(lamaran.status_lamaran ?? "").toLowerCase();
+            const statusKeputusan = ["diterima", "ditolak", "dibatalkan"].includes(statusLamaran)
+              ? statusLamaran
+              : null;
+            const status = statusKeputusan
+              ? readStatusVerifikasi(statusKeputusan)
+              : readStatusVerifikasi(
+                  lamaran.status_verifikasi,
+                  lamaran.status_verifikasi_label,
+                );
 
             return (
               <tr key={lamaran.id}>
@@ -89,21 +95,21 @@ export default function VerifikasiTable({ items, loading, hasFilter, judulMap })
                     {judul || "Lowongan tidak tersedia"}
                   </p>
                 </td>
-                <td className={cellClass}>
+                <td className={`${cellClass} whitespace-nowrap`}>
                   <p className="text-[12px] font-semibold text-ink">
                     {formatWaktu(lamaran.tanggal_daftar)}
                   </p>
                 </td>
-                <td className={cellClass}>
+                <td className={`${cellClass} whitespace-nowrap`}>
                   <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-moss">
                     <FileText className="size-3.5" aria-hidden="true" />
                     {lamaran.jumlah_dokumen ?? 0} dokumen
                   </span>
                 </td>
-                <td className={cellClass}>
+                <td className={`${cellClass} w-px whitespace-nowrap`}>
                   <StatusPill tone={status.tone}>{status.label}</StatusPill>
                 </td>
-                <td className={`${cellClass} rounded-r-2xl border-r text-right`}>
+                <td className={`${cellClass} w-px rounded-r-2xl border-r text-right whitespace-nowrap`}>
                   <Link
                     to={`/perusahaan/verifikasi/${lamaran.id}`}
                     className="inline-flex items-center gap-1 rounded-full border border-ink/10 bg-white px-3.5 py-1.5 text-[11.5px] font-bold text-moss transition hover:text-ink"

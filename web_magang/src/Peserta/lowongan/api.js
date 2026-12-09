@@ -16,8 +16,8 @@ export function resolveLogoUrl(lowongan) {
   return resolveStorageUrl(storageUrl);
 }
 
-export async function listLowonganPeserta() {
-  const { data } = await api.get(ENDPOINT);
+export async function listLowonganPeserta(params = {}) {
+  const { data } = await api.get(ENDPOINT, { params });
 
   return data.data ?? [];
 }
@@ -26,10 +26,4 @@ export async function getLowonganPeserta(lowonganId) {
   const { data } = await api.get(`${ENDPOINT}/${lowonganId}`);
 
   return data.data ?? null;
-}
-
-export async function ajukanPendaftaran(lowonganId) {
-  const { data } = await api.post(`${ENDPOINT}/${lowonganId}/daftar`);
-
-  return data;
 }
