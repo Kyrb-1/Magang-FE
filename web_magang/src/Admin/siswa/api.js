@@ -1,10 +1,11 @@
 import api from "../../lib/api";
-import { resolveStorageUrl } from "../../lib/storage";
+import { resolveFotoUrl } from "../../lib/profilePhoto";
+export { resolveFotoUrl };
 
 const ENDPOINT = "/admin/siswa";
 const SEARCH_ENDPOINT = "/admin/siswa/cari";
 
-const FIELD_AKADEMIK = ["nis", "kelas", "jurusan", "status"];
+const FIELD_AKADEMIK = ["nis", "jurusan", "status"];
 
 export async function listSiswa({ search, kelas, jurusan, perPage, page }) {
   const params = { per_page: perPage, page };
@@ -54,16 +55,4 @@ export async function updateSiswa(id, payload) {
 export async function deleteSiswa(id) {
   const { data } = await api.delete(`${ENDPOINT}/${id}`);
   return data;
-}
-
-export function resolveFotoUrl(siswa) {
-  if (!siswa) return null;
-  if (siswa.foto_url) return resolveStorageUrl(siswa.foto_url);
-
-  const foto = siswa.foto;
-  if (!foto) return null;
-
-  const teks = String(foto);
-
-  return resolveStorageUrl(teks.startsWith("storage/") ? teks : `storage/${teks}`);
 }

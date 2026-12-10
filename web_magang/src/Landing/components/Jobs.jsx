@@ -67,11 +67,11 @@ export default function Jobs() {
           <Reveal>
             <Eyebrow>Lowongan pilihan</Eyebrow>
             <h2 className="mt-5 text-[2rem] leading-[1.06] font-extrabold tracking-[-0.03em] sm:text-[2.6rem]">
-              Sedang dibuka minggu ini.
+              Peluang magang yang tersedia.
             </h2>
             <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-moss">
-              Dikurasi langsung oleh tim kami. Seluruh perusahaan telah diverifikasi memiliki program
-              mentoring yang berjalan.
+              Bandingkan bidang, lokasi, sistem kerja, dan persyaratan yang tercantum sebelum
+              mengajukan lamaran.
             </p>
           </Reveal>
         </div>

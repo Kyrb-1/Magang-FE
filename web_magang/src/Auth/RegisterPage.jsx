@@ -184,11 +184,6 @@ export default function RegisterPage() {
           error={errors.confirmPassword}
         />
 
-        <p className="text-[11.5px] leading-relaxed text-moss">
-          Dengan membuat akun, Anda menyetujui ketentuan layanan dan kebijakan privasi RuangMagang.
-          Data Anda hanya digunakan untuk keperluan proses magang.
-        </p>
-
         <PrimaryButton pending={pending}>Buat akun</PrimaryButton>
       </form>
 

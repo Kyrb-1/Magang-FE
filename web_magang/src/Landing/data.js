@@ -1,21 +1,26 @@
 export const navLinks = [
+  { label: "Kenapa kami", href: "#kenapa" },
   { label: "Lowongan", href: "#lowongan" },
   { label: "Cara kerja", href: "#cara-kerja" },
-  { label: "Kenapa kami", href: "#kenapa" },
 ];
 
-export const stats = [
-  { value: "1.200+", label: "perusahaan mitra aktif" },
-  { value: "4.800+", label: "siswa sekolah telah bergabung" },
-  { value: "92%", label: "menerima panggilan wawancara" },
-  { value: "4,9/5", label: "rating dari siswa sekolah" },
-];
-
-export const heroAvatars = [
-  { initials: "DP", tone: "from-emerald-500 to-teal-500" },
-  { initials: "RN", tone: "from-lime-500 to-emerald-500" },
-  { initials: "AS", tone: "from-teal-500 to-emerald-700" },
-  { initials: "+2k", tone: "from-forest to-emerald-800" },
+export const landingHighlights = [
+  {
+    title: "Cari peluang yang sesuai",
+    description: "Saring lowongan berdasarkan bidang, lokasi, dan sistem kerja.",
+  },
+  {
+    title: "Kelola profilmu",
+    description: "Simpan informasi diri dan dokumen dalam satu akun.",
+  },
+  {
+    title: "Periksa detail lowongan",
+    description: "Pelajari persyaratan yang tersedia sebelum mengajukan lamaran.",
+  },
+  {
+    title: "Pantau proses lamaran",
+    description: "Lihat status dan riwayat pengajuan melalui akunmu.",
+  },
 ];
 
 export const jobs = [
@@ -100,31 +105,43 @@ export const jobCategories = ["Semua", "Teknologi", "Desain", "Data", "Pemasaran
 export const steps = [
   {
     number: "01",
-    title: "Buat profil dalam 7 menit",
+    title: "Lengkapi profil",
     description:
-      "Isi keterampilan, portofolio, dan preferensi Anda. CV tersusun otomatis dan dapat digunakan untuk melamar ke berbagai perusahaan.",
-    note: "tanpa unggah berkas",
+      "Masukkan informasi diri, minat, dan keterampilan untuk mendukung proses lamaran.",
+    note: "Profil & preferensi",
   },
   {
     number: "02",
     title: "Pilih yang paling sesuai",
     description:
-      "Saring berdasarkan bidang, lokasi, dan uang saku. Lamaran langsung diteruskan kepada perekrut yang membuka lowongan.",
-    note: "240+ lowongan aktif",
+      "Bandingkan bidang, lokasi, sistem kerja, dan persyaratan pada lowongan yang tersedia.",
+    note: "Bandingkan detail",
   },
   {
     number: "03",
-    title: "Mulai dan bertumbuh",
+    title: "Ajukan dan pantau lamaran",
     description:
-      "Dapatkan mentor, proyek nyata, dan sertifikat yang telah diakui lebih dari 1.200 perusahaan mitra kami.",
-    note: "pendampingan sampai selesai",
+      "Kirim lamaran melalui platform dan pantau statusnya dari riwayat akunmu.",
+    note: "Status lamaran",
   },
 ];
 
-export const projectHighlights = [
-  "Perencanaan sprint bersama tim",
-  "Code review setiap Jumat",
-  "Demo day di akhir magang",
+export const searchHighlights = [
+  "Bidang dan lokasi",
+  "Sistem kerja",
+  "Durasi magang",
+];
+
+export const profileHighlights = [
+  "Informasi diri",
+  "Pendidikan dan keterampilan",
+  "Dokumen pendukung",
+];
+
+export const jobDetails = [
+  "Persyaratan dan tanggung jawab",
+  "Durasi serta sistem kerja",
+  "Uang saku bila dicantumkan",
 ];
 
 export const workModes = ["Remote", "Hybrid", "On-site"];

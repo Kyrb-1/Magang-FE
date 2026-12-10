@@ -14,22 +14,18 @@ export const roleOptions = [
 export const authPanels = {
   register: {
     title: "Satu akun untuk memulai perjalanan magang Anda.",
-    description:
-      "Bergabung bersama 4.800+ siswa sekolah dan 1.200+ perusahaan yang telah memakai RuangMagang.",
     benefits: [
-      "Lamaran terkirim langsung kepada perekrut yang membuka lowongan.",
-      "Status setiap lamaran dipantau dari satu dasbor.",
-      "Pendampingan mentor selama program magang berlangsung.",
+      "Cari lowongan sesuai bidang, lokasi, dan sistem kerja.",
+      "Ajukan lamaran dan pantau statusnya melalui akun Anda.",
+      "Kelola profil dan dokumen pendukung dalam satu tempat.",
     ],
   },
   login: {
     title: "Lanjutkan proses magang yang telah Anda mulai.",
-    description:
-      "Masuk untuk melihat status lamaran, jadwal wawancara, dan pesan dari perekrut.",
     benefits: [
-      "Pantau tahapan seleksi secara real-time.",
-      "Kelola berkas dan portofolio dalam satu tempat.",
-      "Terhubung kembali dengan mentor dan tim perekrut Anda.",
+      "Lihat status dan riwayat lamaran Anda.",
+      "Kelola profil dan dokumen pendukung.",
+      "Cari lowongan sesuai bidang dan preferensi Anda.",
     ],
   },
   lupaSandi: {

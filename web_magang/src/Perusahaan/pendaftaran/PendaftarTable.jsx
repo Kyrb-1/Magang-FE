@@ -1,7 +1,8 @@
-import { UserRound } from "lucide-react";
 import EmptyState from "../../components/ui/EmptyState";
+import ProfileAvatar from "../../components/ui/ProfileAvatar";
 import StatusPill from "../../components/ui/StatusPill";
 import { formatWaktu } from "../../lib/format";
+import { resolveFotoUrl } from "../../lib/profilePhoto";
 import { readStatusPendaftar } from "./constants";
 
 const cellClass = "border-y border-ink/5 bg-white/70 px-4 py-3";
@@ -14,10 +15,6 @@ function TableSkeleton() {
       ))}
     </div>
   );
-}
-
-function initialOf(nama) {
-  return (nama ?? "?").charAt(0).toUpperCase();
 }
 
 export default function PendaftarTable({ items, loading, hasFilter }) {
@@ -56,9 +53,7 @@ export default function PendaftarTable({ items, loading, hasFilter }) {
               <tr key={pendaftar.id}>
                 <td className={`${cellClass} rounded-l-2xl border-l`}>
                   <div className="flex items-center gap-3">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-cream-deep text-[12px] font-extrabold text-moss">
-                      {siswa ? initialOf(siswa.nama_lengkap) : <UserRound className="size-4" aria-hidden="true" />}
-                    </span>
+                    <ProfileAvatar name={siswa?.nama_lengkap} photoUrl={resolveFotoUrl(siswa)} />
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-extrabold text-ink">
                         {siswa?.nama_lengkap ?? "Data pelamar tidak tersedia"}

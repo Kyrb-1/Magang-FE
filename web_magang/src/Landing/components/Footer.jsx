@@ -17,8 +17,8 @@ export default function Footer() {
           <div>
             <Brand />
             <p className="mt-4 max-w-[17rem] text-[13px] leading-relaxed text-moss">
-              Ruang bagi siswa sekolah Indonesia untuk menemukan magang yang benar-benar memberikan
-              pembelajaran. Dibangun bersama lebih dari 60 mentor dari berbagai industri.
+              Ruang bagi siswa sekolah untuk menemukan peluang magang dan mengelola proses lamaran
+              dalam satu platform.
             </p>
             <div className="mt-5 flex gap-2">
               {socialLinks.map(({ label, href, icon: Icon }) => (

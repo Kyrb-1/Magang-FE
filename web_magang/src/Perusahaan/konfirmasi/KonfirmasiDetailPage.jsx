@@ -10,6 +10,7 @@ import { Link, useParams } from "react-router-dom";
 import DataPenerimaanPanel from "../../components/ui/DataPenerimaanPanel";
 import EmptyState from "../../components/ui/EmptyState";
 import Panel from "../../components/ui/Panel";
+import ProgressBar from "../../components/ui/ProgressBar";
 import StatusPill from "../../components/ui/StatusPill";
 import useApiResource from "../../hooks/useApiResource";
 import usePageTitle from "../../hooks/usePageTitle";
@@ -228,12 +229,10 @@ export default function KonfirmasiDetailPage() {
 
             {dokumenWajib.length > 0 && (
               <div className="mt-4">
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-cream-deep">
-                  <span
-                    className="block h-full rounded-full bg-gradient-to-r from-emerald-600 to-leaf transition-[width] duration-300"
-                    style={{ width: `${persenWajib}%` }}
-                  />
-                </div>
+                <ProgressBar
+                  value={persenWajib}
+                  label={`Dokumen wajib diterima ${wajibDiterima} dari ${dokumenWajib.length}`}
+                />
                 <p className="mt-1.5 text-[11.5px] font-semibold text-moss">
                   {wajibDiterima} dari {dokumenWajib.length} dokumen wajib sudah diterima.
                 </p>

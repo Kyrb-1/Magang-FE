@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 
 const types = {
@@ -31,37 +32,54 @@ export default function ToastNotice({
   const closeRef = useRef(onClose);
   const config = types[type] ?? types.success;
   const Icon = config.icon;
+  const messages = [...new Set((Array.isArray(message) ? message : [message])
+    .map((item) => (typeof item === "string" ? item.trim() : ""))
+    .filter(Boolean))];
+  const signature = messages.join("|");
 
   useEffect(() => {
     closeRef.current = onClose;
   }, [onClose]);
 
   useEffect(() => {
-    if (!message) return undefined;
+    if (!signature) return undefined;
 
     const timer = window.setTimeout(() => closeRef.current?.(), duration);
 
     return () => window.clearTimeout(timer);
-  }, [message, duration]);
+  }, [signature, duration]);
 
-  if (!message) return null;
+  if (messages.length === 0) return null;
 
-  return (
-    <div className="toast-enter fixed top-4 right-4 z-[100] w-[min(24rem,calc(100vw-2rem))]">
-      <div role={config.role} aria-live={config.role === "alert" ? "assertive" : "polite"}>
+  return createPortal(
+    <div className="toast-enter fixed top-4 right-4 z-[9999] w-[min(24rem,calc(100vw-2rem))]">
+      <div
+        role={config.role}
+        aria-live={config.role === "alert" ? "assertive" : "polite"}
+        className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left shadow-lg ${config.color}`}
+      >
+        <Icon className={`mt-0.5 size-5 shrink-0 ${config.iconColor}`} aria-hidden="true" />
+        <div className="max-h-[60vh] min-w-0 flex-1 overflow-y-auto text-[13px] leading-relaxed font-semibold">
+          {messages.length === 1 ? (
+            messages[0]
+          ) : (
+            <ul className="list-disc space-y-1 pl-4">
+              {messages.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          )}
+        </div>
         <button
           type="button"
-          aria-label={`Tutup notifikasi: ${message}`}
           onClick={onClose}
-          className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left shadow-lg ${config.color}`}
+          aria-label="Tutup notifikasi"
+          className="grid size-6 shrink-0 place-items-center rounded-full opacity-60 transition hover:opacity-100"
         >
-          <Icon className={`mt-0.5 size-5 shrink-0 ${config.iconColor}`} aria-hidden="true" />
-          <span className="min-w-0 flex-1 text-[13px] leading-relaxed font-semibold">
-            {message}
-          </span>
-          <X className="mt-0.5 size-4 shrink-0 opacity-60" aria-hidden="true" />
+          <X className="size-4" aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

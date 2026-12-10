@@ -96,6 +96,7 @@ export default function PendaftaranPage() {
           label="Total"
           value={ringkasan.total}
           hint="Seluruh pendaftaran"
+          tone="info"
           loading={loading}
         />
         <StatCard
@@ -103,6 +104,7 @@ export default function PendaftaranPage() {
           label="Menunggu"
           value={ringkasan.menunggu}
           hint="Belum diverifikasi"
+          tone="warning"
           loading={loading}
         />
         <StatCard
@@ -110,6 +112,7 @@ export default function PendaftaranPage() {
           label="Diterima"
           value={ringkasan.diterima}
           hint="Lolos seleksi"
+          tone="success"
           loading={loading}
         />
         <StatCard
@@ -117,6 +120,7 @@ export default function PendaftaranPage() {
           label="Ditolak"
           value={ringkasan.ditolak}
           hint="Tidak lolos seleksi"
+          tone="danger"
           loading={loading}
         />
         <StatCard
@@ -124,6 +128,7 @@ export default function PendaftaranPage() {
           label="Dibatalkan"
           value={ringkasan.dibatalkan}
           hint="Ditarik pelamar"
+          tone="muted"
           loading={loading}
         />
       </div>

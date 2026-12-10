@@ -23,6 +23,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import InfoRow from "../../components/ui/InfoRow";
 import Panel from "../../components/ui/Panel";
 import TextAreaField from "../../components/ui/TextAreaField";
+import ToastNotice from "../../components/ui/ToastNotice";
 import useApiResource from "../../hooks/useApiResource";
 import usePageTitle from "../../hooks/usePageTitle";
 import { formatTanggal } from "../../lib/format";
@@ -75,6 +76,7 @@ export default function LamaranFormPage() {
   const [dokumenTersimpanDikecualikan, setDokumenTersimpanDikecualikan] = useState({});
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState("");
+  const [notice, setNotice] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   const persyaratan = useMemo(() => bacaPersyaratan(data?.persyaratan_dokumen), [data]);
@@ -102,12 +104,25 @@ export default function LamaranFormPage() {
     error?.response?.data?.message ??
     "Form lamaran gagal dimuat. Periksa koneksi ke server lalu coba lagi.";
 
+  const tampilkanNotifikasi = (pesan, type = "error") => {
+    const daftar = (Array.isArray(pesan) ? pesan : [pesan])
+      .map((item) => (typeof item === "string" ? item.trim() : ""))
+      .filter(Boolean);
+
+    if (daftar.length === 0) return;
+
+    setNotice((current) => ({ id: (current?.id ?? 0) + 1, type, pesan: daftar }));
+  };
+
   const pilihDokumen = (item, file) => {
     const masalah = validasiDokumen(item, file);
 
     setFieldErrors((current) => ({ ...current, [item.key]: masalah || undefined }));
 
-    if (masalah) return;
+    if (masalah) {
+      tampilkanNotifikasi(masalah);
+      return;
+    }
 
     setFiles((current) => ({ ...current, [item.key]: file }));
     setFormError("");
@@ -157,7 +172,12 @@ export default function LamaranFormPage() {
     setFieldErrors(nextErrors);
     setFormError("");
 
-    if (Object.keys(nextErrors).length > 0) return;
+    const pesanKesalahan = Object.values(nextErrors).filter(Boolean);
+
+    if (pesanKesalahan.length > 0) {
+      tampilkanNotifikasi(pesanKesalahan);
+      return;
+    }
 
     setSubmitting(true);
 
@@ -192,6 +212,7 @@ export default function LamaranFormPage() {
 
       if (Object.keys(kesalahanBerkas).length > 0) {
         setFieldErrors(kesalahanBerkas);
+        tampilkanNotifikasi(Object.values(kesalahanBerkas));
         return;
       }
 
@@ -223,6 +244,10 @@ export default function LamaranFormPage() {
 
       setFieldErrors(Object.fromEntries(mapped));
 
+      const pesanField = Object.values(parsed.fields).filter(Boolean);
+
+      tampilkanNotifikasi(pesanField.length > 0 ? pesanField : parsed.message);
+
       if (lainnya.length > 0) {
         setFormError(`${parsed.message} Field ditolak backend: ${lainnya.join(", ")}.`);
       } else {
@@ -237,6 +262,14 @@ export default function LamaranFormPage() {
 
   return (
     <div className="space-y-6">
+      <ToastNotice
+        key={notice?.id ?? "lamaran-notice"}
+        message={notice?.pesan ?? ""}
+        type={notice?.type ?? "error"}
+        duration={8000}
+        onClose={() => setNotice(null)}
+      />
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link
@@ -456,7 +489,7 @@ export default function LamaranFormPage() {
                       kuota.diketahui
                         ? kuota.terisiDiketahui
                           ? `${kuota.terisi} dari ${kuota.kuota} terisi`
-                          : `${kuota.kuota} kursi tersedia`
+                          : `${kuota.kuota} tersedia`
                         : "Belum tersedia"
                     }
                   />

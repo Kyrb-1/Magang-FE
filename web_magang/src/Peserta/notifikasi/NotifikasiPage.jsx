@@ -1,7 +1,11 @@
 import { useCallback, useMemo, useState } from "react";
 import {
+  Bell,
+  ChevronRight,
   CircleAlert,
+  Clock3,
   Loader2,
+  MailOpen,
   Search,
   X,
 } from "lucide-react";
@@ -26,9 +30,9 @@ const filterOptions = [
 
 function Skeleton() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {Array.from({ length: 4 }).map((_, index) => (
-        <div key={index} className="h-[120px] animate-pulse rounded-2xl bg-white/60" />
+        <div key={index} className="h-[104px] animate-pulse rounded-2xl bg-white/70" />
       ))}
     </div>
   );
@@ -220,31 +224,59 @@ export default function NotifikasiPage() {
       ) : (
         <div className="space-y-3">
           {notifikasi.map((item) => {
-            const tone = item.sudah_dibaca ? "read" : "unread";
-            const toneBg = item.sudah_dibaca ? "bg-ink/5 text-moss ring-ink/10" : "bg-amber-50 text-amber-900 ring-amber-700/15";
+            const belumDibaca = !item.sudah_dibaca;
 
             return (
-              <article
+              <button
                 key={item.id}
+                type="button"
                 onClick={() => baca(item.id, item.pendaftaran_id)}
-                className="flex items-start justify-between gap-3 rounded-[22px] border border-ink/5 bg-white/70 p-4 cursor-pointer transition hover:border-leaf/30"
+                aria-label={`${item.judul ?? "Notifikasi"}${belumDibaca ? " (belum dibaca)" : ""}`}
+                className={`group flex w-full items-start gap-3 rounded-2xl border border-l-[3px] bg-white p-4 text-left shadow-[0_1px_2px_rgba(10,28,19,0.05)] transition hover:shadow-[0_6px_18px_rgba(10,28,19,0.08)] sm:gap-4 sm:p-5 ${
+                  belumDibaca
+                    ? "border-ink/10 border-l-amber-500 hover:border-emerald-700/25"
+                    : "border-ink/10 border-l-transparent hover:border-emerald-700/25"
+                }`}
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-[13px] font-extrabold text-ink truncate">{item.judul}</p>
-                    <StatusPill tone={tone === "unread" ? "warning" : "neutral"}>
-                      {item.sudah_dibaca ? "Sudah dibaca" : "Baru"}
+                <span
+                  className={`mt-0.5 grid size-9 shrink-0 place-items-center rounded-full ring-1 ${
+                    belumDibaca
+                      ? "bg-amber-50 text-amber-700 ring-amber-700/15"
+                      : "bg-ink/5 text-moss ring-ink/10"
+                  }`}
+                >
+                  {belumDibaca ? (
+                    <Bell className="size-4" aria-hidden="true" />
+                  ) : (
+                    <MailOpen className="size-4" aria-hidden="true" />
+                  )}
+                </span>
+
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                    <span className="text-[14px] leading-snug font-extrabold text-ink">
+                      {item.judul}
+                    </span>
+                    <StatusPill tone={belumDibaca ? "warning" : "neutral"}>
+                      {belumDibaca ? "Baru" : "Sudah dibaca"}
                     </StatusPill>
-                  </div>
-                  <p className="mt-1.5 text-[11.5px] leading-relaxed text-moss">{item.pesan}</p>
-                  <p className="mt-1.5 text-[10.5px] text-moss/70">
+                  </span>
+
+                  <span className="mt-1.5 block text-[12.5px] leading-relaxed font-medium text-ink/75">
+                    {item.pesan}
+                  </span>
+
+                  <span className="mt-2 flex items-center gap-1.5 text-[11.5px] font-semibold text-moss">
+                    <Clock3 className="size-3.5 shrink-0 text-moss/70" aria-hidden="true" />
                     {formatWaktu(item.waktu)}
-                  </p>
-                </div>
-                {!item.sudah_dibaca && (
-                  <div className={`mt-1 size-2.5 shrink-0 rounded-full ring-1 ring-ink/5 ${toneBg}`} />
-                )}
-              </article>
+                  </span>
+                </span>
+
+                <ChevronRight
+                  className="mt-2 size-4 shrink-0 text-moss/40 transition group-hover:translate-x-0.5 group-hover:text-emerald-800"
+                  aria-hidden="true"
+                />
+              </button>
             );
           })}
         </div>

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import StatusPill from "../../components/ui/StatusPill";
+import ProgressBar from "../../components/ui/ProgressBar";
 import { formatTanggal, hariTersisa } from "../../lib/format";
 import { resolveLogoUrl } from "../../Peserta/lowongan/api";
 import { bacaKuota } from "../../Peserta/lowongan/quota";
@@ -36,6 +37,8 @@ function CompanyLogo({ lowongan, perusahaan }) {
         <img
           src={logoUrl}
           alt=""
+          loading="lazy"
+          decoding="async"
           className="size-full object-cover"
           onError={() => setBroken(true)}
         />
@@ -60,6 +63,10 @@ export default function JobCard({ lowongan }) {
   const { kuota, terisi, sisa, terisiDiketahui, diketahui, penuh } = bacaKuota(lowongan);
   const status = statusPendaftaran(lowongan);
   const perusahaan = lowongan.nama_perusahaan || "Perusahaan";
+  const persen =
+    diketahui && terisiDiketahui && kuota > 0
+      ? Math.min(Math.round((terisi / kuota) * 100), 100)
+      : 0;
 
   return (
     <article className="group relative flex h-full flex-col rounded-2xl border border-ink/10 bg-white p-5 transition-colors hover:border-leaf/40">
@@ -93,20 +100,25 @@ export default function JobCard({ lowongan }) {
             <Users className="size-3.5" aria-hidden="true" />
             {diketahui
               ? terisiDiketahui
-                ? `${terisi} dari ${kuota} terisi`
-                : `${kuota} kursi tersedia`
+                ? `${terisi} dari ${kuota} kuota terisi`
+                : `${kuota} kuota tersedia`
               : "Kuota belum tersedia"}
           </span>
-          {diketahui && (
+          {terisiDiketahui && (
             <span className={penuh ? "text-moss/60" : "text-emerald-800"}>
-              {terisiDiketahui
-                ? penuh
-                  ? "Kuota penuh"
-                  : `Sisa ${sisa}`
-                : "Kuota tersedia"}
+              {penuh ? "Kuota penuh" : `Sisa ${sisa} kuota`}
             </span>
           )}
         </div>
+
+        {diketahui && terisiDiketahui && kuota > 0 && (
+          <ProgressBar
+            value={persen}
+            size="sm"
+            label={`Kuota terisi ${terisi} dari ${kuota}`}
+            className="mt-2"
+          />
+        )}
 
         <div className="mt-4 flex items-end justify-between gap-3 border-t border-ink/10 pt-4">
           <div>

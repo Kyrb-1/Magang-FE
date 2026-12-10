@@ -1,34 +1,58 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import AdminRoute from "./Admin/AdminRoute";
-import DashboardPage from "./Admin/DashboardPage";
-import AdminLowonganPage from "./Admin/lowongan/LowonganPage";
-import AdminPendaftaranPage from "./Admin/pendaftaran/PendaftaranPage";
-import AdminProfilPage from "./Admin/profil/ProfilPage";
-import SiswaPage from "./Admin/siswa/SiswaPage";
-import LoginPage from "./Auth/LoginPage";
-import ForgotPasswordPage from "./Auth/ForgotPasswordPage";
-import RegisterPage from "./Auth/RegisterPage";
-import LandingPage from "./Landing/Landing_page";
 import PesertaRoute from "./Peserta/PesertaRoute";
-import PesertaDashboardPage from "./Peserta/DashboardPage";
-import DokumenPage from "./Peserta/dokumen/DokumenPage";
-import LamaranFormPage from "./Peserta/lamaran/LamaranFormPage";
-import RiwayatLamaranPage from "./Peserta/lamaran/RiwayatPage";
-import NotifikasiPage from "./Peserta/notifikasi/NotifikasiPage";
-import TimelineLamaranPage from "./Peserta/lamaran/TimelinePage";
-import PesertaLowonganPage from "./Peserta/lowongan/LowonganPage";
-import PesertaLowonganDetailPage from "./Peserta/lowongan/LowonganDetailPage";
-import ProfilPesertaPage from "./Peserta/profil/ProfilPage";
 import PerusahaanRoute from "./Perusahaan/PerusahaanRoute";
-import PerusahaanDashboardPage from "./Perusahaan/DashboardPage";
-import PerusahaanLowonganPage from "./Perusahaan/lowongan/LowonganPage";
-import PendaftaranPage from "./Perusahaan/pendaftaran/PendaftaranPage";
-import ProfilPerusahaanPage from "./Perusahaan/profil/ProfilPage";
-import KonfirmasiDetailPage from "./Perusahaan/konfirmasi/KonfirmasiDetailPage";
-import KonfirmasiPage from "./Perusahaan/konfirmasi/KonfirmasiPage";
-import VerifikasiDetailPage from "./Perusahaan/verifikasi/VerifikasiDetailPage";
-import VerifikasiPage from "./Perusahaan/verifikasi/VerifikasiPage";
 import ScrollToTop from "./components/ScrollToTop";
+
+const DashboardPage = lazy(() => import("./Admin/DashboardPage"));
+const AdminLowonganPage = lazy(() => import("./Admin/lowongan/LowonganPage"));
+const AdminPendaftaranPage = lazy(() => import("./Admin/pendaftaran/PendaftaranPage"));
+const AdminPerusahaanPage = lazy(() => import("./Admin/perusahaan/PerusahaanPage"));
+const AdminProfilPage = lazy(() => import("./Admin/profil/ProfilPage"));
+const SiswaPage = lazy(() => import("./Admin/siswa/SiswaPage"));
+const LoginPage = lazy(() => import("./Auth/LoginPage"));
+const ForgotPasswordPage = lazy(() => import("./Auth/ForgotPasswordPage"));
+const RegisterPage = lazy(() => import("./Auth/RegisterPage"));
+const LandingPage = lazy(() => import("./Landing/Landing_page"));
+const PesertaDashboardPage = lazy(() => import("./Peserta/DashboardPage"));
+const DokumenPage = lazy(() => import("./Peserta/dokumen/DokumenPage"));
+const LamaranFormPage = lazy(() => import("./Peserta/lamaran/LamaranFormPage"));
+const RiwayatLamaranPage = lazy(() => import("./Peserta/lamaran/RiwayatPage"));
+const NotifikasiPage = lazy(() => import("./Peserta/notifikasi/NotifikasiPage"));
+const TimelineLamaranPage = lazy(() => import("./Peserta/lamaran/TimelinePage"));
+const PesertaLowonganPage = lazy(() => import("./Peserta/lowongan/LowonganPage"));
+const PesertaLowonganDetailPage = lazy(() => import("./Peserta/lowongan/LowonganDetailPage"));
+const ProfilPesertaPage = lazy(() => import("./Peserta/profil/ProfilPage"));
+const PerusahaanDashboardPage = lazy(() => import("./Perusahaan/DashboardPage"));
+const PerusahaanLowonganPage = lazy(() => import("./Perusahaan/lowongan/LowonganPage"));
+const PendaftaranPage = lazy(() => import("./Perusahaan/pendaftaran/PendaftaranPage"));
+const ProfilPerusahaanPage = lazy(() => import("./Perusahaan/profil/ProfilPage"));
+const KonfirmasiDetailPage = lazy(() => import("./Perusahaan/konfirmasi/KonfirmasiDetailPage"));
+const KonfirmasiPage = lazy(() => import("./Perusahaan/konfirmasi/KonfirmasiPage"));
+const VerifikasiDetailPage = lazy(() => import("./Perusahaan/verifikasi/VerifikasiDetailPage"));
+const VerifikasiPage = lazy(() => import("./Perusahaan/verifikasi/VerifikasiPage"));
+
+function SuspendedPage({ Page }) {
+  return (
+    <Suspense
+      fallback={
+        <div
+          className="flex min-h-64 items-center justify-center"
+          role="status"
+          aria-label="Memuat halaman"
+        >
+          <span
+            aria-hidden="true"
+            className="size-8 animate-spin rounded-full border-2 border-forest/20 border-t-forest"
+          />
+        </div>
+      }
+    >
+      <Page />
+    </Suspense>
+  );
+}
 
 function areaFromPath(pathname) {
   if (pathname.startsWith("/admin")) return "/admin";
@@ -49,39 +73,40 @@ export default function App() {
     <BrowserRouter>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/masuk" element={<LoginPage />} />
-        <Route path="/lupa-sandi" element={<ForgotPasswordPage />} />
-        <Route path="/daftar" element={<RegisterPage />} />
+        <Route path="/" element={<SuspendedPage Page={LandingPage} />} />
+        <Route path="/masuk" element={<SuspendedPage Page={LoginPage} />} />
+        <Route path="/lupa-sandi" element={<SuspendedPage Page={ForgotPasswordPage} />} />
+        <Route path="/daftar" element={<SuspendedPage Page={RegisterPage} />} />
         <Route path="/siswa" element={<PesertaRoute />}>
-          <Route index element={<PesertaDashboardPage />} />
-          <Route path="lowongan" element={<PesertaLowonganPage />} />
-          <Route path="lowongan/:id" element={<PesertaLowonganDetailPage />} />
-          <Route path="lowongan/:id/lamaran" element={<LamaranFormPage />} />
-          <Route path="lamaran" element={<RiwayatLamaranPage />} />
-          <Route path="lamaran/:id/timeline" element={<TimelineLamaranPage />} />
-          <Route path="notifikasi" element={<NotifikasiPage />} />
-          <Route path="dokumen" element={<DokumenPage />} />
-          <Route path="profil" element={<ProfilPesertaPage />} />
+          <Route index element={<SuspendedPage Page={PesertaDashboardPage} />} />
+          <Route path="lowongan" element={<SuspendedPage Page={PesertaLowonganPage} />} />
+          <Route path="lowongan/:id" element={<SuspendedPage Page={PesertaLowonganDetailPage} />} />
+          <Route path="lowongan/:id/lamaran" element={<SuspendedPage Page={LamaranFormPage} />} />
+          <Route path="lamaran" element={<SuspendedPage Page={RiwayatLamaranPage} />} />
+          <Route path="lamaran/:id/timeline" element={<SuspendedPage Page={TimelineLamaranPage} />} />
+          <Route path="notifikasi" element={<SuspendedPage Page={NotifikasiPage} />} />
+          <Route path="dokumen" element={<SuspendedPage Page={DokumenPage} />} />
+          <Route path="profil" element={<SuspendedPage Page={ProfilPesertaPage} />} />
           <Route path="*" element={<Navigate to="/siswa" replace />} />
         </Route>
         <Route path="/perusahaan" element={<PerusahaanRoute />}>
-          <Route index element={<PerusahaanDashboardPage />} />
-          <Route path="lowongan" element={<PerusahaanLowonganPage />} />
-          <Route path="pendaftaran" element={<PendaftaranPage />} />
-          <Route path="verifikasi" element={<VerifikasiPage />} />
-          <Route path="verifikasi/:id" element={<VerifikasiDetailPage />} />
-          <Route path="konfirmasi" element={<KonfirmasiPage />} />
-          <Route path="konfirmasi/:id" element={<KonfirmasiDetailPage />} />
-          <Route path="profil" element={<ProfilPerusahaanPage />} />
+          <Route index element={<SuspendedPage Page={PerusahaanDashboardPage} />} />
+          <Route path="lowongan" element={<SuspendedPage Page={PerusahaanLowonganPage} />} />
+          <Route path="pendaftaran" element={<SuspendedPage Page={PendaftaranPage} />} />
+          <Route path="verifikasi" element={<SuspendedPage Page={VerifikasiPage} />} />
+          <Route path="verifikasi/:id" element={<SuspendedPage Page={VerifikasiDetailPage} />} />
+          <Route path="konfirmasi" element={<SuspendedPage Page={KonfirmasiPage} />} />
+          <Route path="konfirmasi/:id" element={<SuspendedPage Page={KonfirmasiDetailPage} />} />
+          <Route path="profil" element={<SuspendedPage Page={ProfilPerusahaanPage} />} />
           <Route path="*" element={<Navigate to="/perusahaan" replace />} />
         </Route>
         <Route path="/admin" element={<AdminRoute />}>
-          <Route index element={<DashboardPage />} />
-          <Route path="siswa" element={<SiswaPage />} />
-          <Route path="lowongan" element={<AdminLowonganPage />} />
-          <Route path="pendaftaran" element={<AdminPendaftaranPage />} />
-          <Route path="profil" element={<AdminProfilPage />} />
+          <Route index element={<SuspendedPage Page={DashboardPage} />} />
+          <Route path="siswa" element={<SuspendedPage Page={SiswaPage} />} />
+          <Route path="perusahaan" element={<SuspendedPage Page={AdminPerusahaanPage} />} />
+          <Route path="lowongan" element={<SuspendedPage Page={AdminLowonganPage} />} />
+          <Route path="pendaftaran" element={<SuspendedPage Page={AdminPendaftaranPage} />} />
+          <Route path="profil" element={<SuspendedPage Page={AdminProfilPage} />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>
         <Route path="*" element={<UnknownRoute />} />

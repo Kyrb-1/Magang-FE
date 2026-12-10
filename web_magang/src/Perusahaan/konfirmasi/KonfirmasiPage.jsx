@@ -109,6 +109,7 @@ export default function KonfirmasiPage() {
           value={ringkasan.menunggu_keputusan}
           loading={loading && !data}
           hint="Seluruh lamaran berstatus menunggu."
+          tone="warning"
         />
         <StatCard
           icon={CheckCircle2}
@@ -116,6 +117,7 @@ export default function KonfirmasiPage() {
           value={ringkasan.siap_diputuskan}
           loading={loading && !data}
           hint="Dokumen wajib sudah diterima."
+          tone="success"
         />
         <StatCard
           icon={CircleAlert}
@@ -123,6 +125,7 @@ export default function KonfirmasiPage() {
           value={ringkasan.belum_siap}
           loading={loading && !data}
           hint="Masih ada dokumen wajib yang belum diterima."
+          tone="danger"
         />
       </div>
 

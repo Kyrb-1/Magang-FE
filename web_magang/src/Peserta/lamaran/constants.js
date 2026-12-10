@@ -2,7 +2,7 @@ import { FileCheck2, FileText, FolderArchive } from "lucide-react";
 
 export const riwayatStatusOptions = [
   { value: "", label: "Semua status" },
-  { value: "menunggu", label: "Menunggu verifikasi" },
+  { value: "menunggu", label: "Menunggu konfirmasi" },
   { value: "diterima", label: "Diterima" },
   { value: "ditolak", label: "Ditolak" },
   { value: "dibatalkan", label: "Dibatalkan" },
@@ -17,7 +17,7 @@ export const riwayatStatusTones = {
 };
 
 export const riwayatStatusLabel = {
-  menunggu: "Menunggu verifikasi",
+  menunggu: "Menunggu konfirmasi",
   diproses: "Diproses",
   diterima: "Diterima",
   ditolak: "Ditolak",

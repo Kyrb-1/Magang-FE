@@ -1,21 +1,8 @@
-import { CircleAlert, Pencil, Trash2, UserRound } from "lucide-react";
+import { CircleAlert, Pencil, Trash2 } from "lucide-react";
 import EmptyState from "../../components/ui/EmptyState";
+import ProfileAvatar from "../../components/ui/ProfileAvatar";
 import StatusPill from "../../components/ui/StatusPill";
-import { resolveFotoUrl } from "./api";
-
-function Avatar({ siswa }) {
-  const initial = siswa.nama_lengkap?.charAt(0)?.toUpperCase() ?? "S";
-
-  return (
-    <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-emerald-500 to-leaf text-[12px] font-extrabold text-white">
-      {siswa.foto_url ? (
-        <img src={siswa.foto_url} alt="" className="size-full object-cover" />
-      ) : (
-        initial || <UserRound className="size-4" aria-hidden="true" />
-      )}
-    </span>
-  );
-}
+import { resolveFotoUrl } from "../../lib/profilePhoto";
 
 function TableSkeleton() {
   return (
@@ -75,7 +62,11 @@ export default function SiswaTable({ items, loading, error, onEdit, onDelete, on
             <tr key={siswa.id} className="group">
               <td className="rounded-l-2xl border-y border-l border-ink/5 bg-white/70 px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <Avatar siswa={{ ...siswa, foto_url: resolveFotoUrl(siswa) }} />
+                  <ProfileAvatar
+                    name={siswa.nama_lengkap}
+                    photoUrl={resolveFotoUrl(siswa)}
+                    className="bg-gradient-to-br from-emerald-500 to-leaf text-white"
+                  />
                   <div className="min-w-0">
                     <p className="truncate text-[13px] font-extrabold text-ink">{siswa.nama_lengkap}</p>
                     <p className="text-[11.5px] font-semibold text-moss">NIS {siswa.nis}</p>

@@ -1,8 +1,10 @@
-import { ArrowUpRight, FileText, UserRound } from "lucide-react";
+import { ArrowUpRight, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
 import EmptyState from "../../components/ui/EmptyState";
+import ProfileAvatar from "../../components/ui/ProfileAvatar";
 import StatusPill from "../../components/ui/StatusPill";
 import { formatWaktu } from "../../lib/format";
+import { resolveFotoUrl } from "../../lib/profilePhoto";
 import { cariJudulLowongan } from "../lowongan/judul";
 import { daftarKurang, readKesiapan } from "./constants";
 
@@ -16,10 +18,6 @@ function TableSkeleton() {
       ))}
     </div>
   );
-}
-
-function initialOf(nama) {
-  return (nama ?? "?").charAt(0).toUpperCase();
 }
 
 export default function KonfirmasiTable({ items, loading, hasFilter, tampilkan, judulMap }) {
@@ -69,13 +67,7 @@ export default function KonfirmasiTable({ items, loading, hasFilter, tampilkan, 
               <tr key={lamaran.id}>
                 <td className={`${cellClass} rounded-l-2xl border-l`}>
                   <div className="flex items-center gap-3">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-cream-deep text-[12px] font-extrabold text-moss">
-                      {siswa ? (
-                        initialOf(siswa.nama_lengkap)
-                      ) : (
-                        <UserRound className="size-4" aria-hidden="true" />
-                      )}
-                    </span>
+                    <ProfileAvatar name={siswa?.nama_lengkap} photoUrl={resolveFotoUrl(siswa)} />
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-extrabold text-ink">
                         {siswa?.nama_lengkap ?? "Data pelamar tidak tersedia"}

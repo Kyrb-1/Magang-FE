@@ -241,7 +241,7 @@ export default function LowonganDetailPage() {
                 />
                 {kuota.diketahui && (
                   <p className="mt-3 text-[11.5px] text-moss">
-                    {kuota.penuh ? "Kuota lowongan sudah penuh." : `Sisa ${kuota.sisa} kursi.`}
+                    {kuota.penuh ? "Kuota lowongan sudah penuh." : `Sisa ${kuota.sisa} kuota.`}
                   </p>
                 )}
               </Panel>

@@ -3,6 +3,7 @@ import useApiResource from "../hooks/useApiResource";
 import usePageTitle from "../hooks/usePageTitle";
 import useSession from "../hooks/useSession";
 import Panel from "../components/ui/Panel";
+import ProgressBar from "../components/ui/ProgressBar";
 import StatCard from "../components/ui/StatCard";
 import StatusPill from "../components/ui/StatusPill";
 import { formatTanggal } from "../lib/format";
@@ -91,7 +92,7 @@ export default function DashboardPage() {
           label="Sisa kuota"
           value={sisaKuota}
           loading={loading}
-          hint="Kursi yang belum terisi."
+          hint="Kuota yang belum terisi."
         />
         <StatCard
           icon={Building2}
@@ -137,24 +138,22 @@ export default function DashboardPage() {
         </Panel>
 
         <div className="space-y-5">
-          <Panel title="Ringkasan kuota" description="Ketersediaan kursi dari lowongan aktif.">
+          <Panel title="Ringkasan kuota" description="Ketersediaan kuota dari lowongan aktif.">
             {loading ? (
               <div className="h-20 animate-pulse rounded-xl bg-cream-deep/50" />
             ) : totalKuota === 0 ? (
               <EmptyNote>Belum ada kuota untuk dihitung.</EmptyNote>
             ) : (
               <>
-                <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-cream-deep">
-                  <span
-                    className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-leaf"
-                    style={{ width: `${persenTerisi}%` }}
-                  />
-                </div>
+                <ProgressBar
+                  value={persenTerisi}
+                  label={`Kuota terisi ${terisi} dari ${totalKuota}`}
+                />
                 <div className="mt-3 flex items-center justify-between text-[12px] font-bold">
                   <span className="text-emerald-800">
                     Terisi {terisi} ({persenTerisi}%)
                   </span>
-                  <span className="text-moss">Sisa {sisaKuota}</span>
+                  <span className="text-moss">Sisa {sisaKuota} kuota</span>
                 </div>
               </>
             )}

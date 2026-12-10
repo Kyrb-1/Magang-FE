@@ -15,6 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import StatusPill from "../../components/ui/StatusPill";
+import ProgressBar from "../../components/ui/ProgressBar";
 import { formatTanggal, labelHariTersisa } from "../../lib/format";
 import { resolveLogoUrl } from "./api";
 import { lamaranInfo, statusLabels, statusTones } from "./constants";
@@ -45,7 +46,14 @@ function Logo({ lowongan }) {
   return (
     <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-leaf text-base font-extrabold text-white">
       {url && !broken ? (
-        <img src={url} alt="" className="size-full object-cover" onError={() => setBroken(true)} />
+        <img
+          src={url}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover"
+          onError={() => setBroken(true)}
+        />
       ) : (
         initial
       )}
@@ -144,23 +152,21 @@ export default function LowonganCard({ lowongan }) {
               <span className="inline-flex items-center gap-1.5">
                 <Users className="size-3.5" aria-hidden="true" />
                 {terisiDiketahui
-                  ? `${terisi} dari ${kuota} terisi`
-                  : `${kuota} kursi tersedia`}
+                  ? `${terisi} dari ${kuota} kuota terisi`
+                  : `${kuota} kuota tersedia`}
               </span>
-              <span className={penuh ? "text-moss/60" : "text-emerald-800"}>
-                {terisiDiketahui
-                  ? penuh
-                    ? "Kuota penuh"
-                    : `Sisa ${sisa}`
-                  : "Kuota tersedia"}
-              </span>
+              {terisiDiketahui && (
+                <span className={penuh ? "text-moss/60" : "text-emerald-800"}>
+                  {penuh ? "Kuota penuh" : `Sisa ${sisa} kuota`}
+                </span>
+              )}
             </div>
-            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-cream-deep">
-              <span
-                className="block h-full rounded-full bg-gradient-to-r from-emerald-600 to-leaf"
-                style={{ width: `${persen}%` }}
-              />
-            </div>
+            <ProgressBar
+              value={persen}
+              size="sm"
+              label={`Kuota terisi ${terisi} dari ${kuota}`}
+              className="mt-2"
+            />
           </>
         ) : (
           <p className="flex items-start gap-1.5 rounded-xl bg-cream/70 px-3 py-2 text-[11px] leading-relaxed font-semibold text-moss">
@@ -191,14 +197,6 @@ export default function LowonganCard({ lowongan }) {
           </span>
         </div>
       
-        <Link
-          to={detailUrl}
-          className="relative z-20 mt-3 inline-flex items-center gap-1 text-[11.5px] font-bold text-emerald-800 underline-offset-2 pointer-events-auto hover:underline"
-        >
-          Lihat detail lowongan
-          <ArrowUpRight className="size-3.5" aria-hidden="true" />
-        </Link>
-
         <div className="relative z-20 mt-3">
           {adaLamaran ? (
             <div

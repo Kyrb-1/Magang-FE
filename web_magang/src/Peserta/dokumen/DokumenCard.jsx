@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { CircleAlert, Download, FileCheck2, Loader2, Trash2, Upload } from "lucide-react";
 import StatusPill from "../../components/ui/StatusPill";
+import ProgressBar from "../../components/ui/ProgressBar";
 import { formatUkuranFile, formatWaktu } from "../../lib/format";
 import { pesanKesalahan, unduhDokumen, unggahDokumen } from "./api";
 import { validasiBerkas } from "./constants";
@@ -97,19 +98,12 @@ export default function DokumenCard({ item, dokumen, onChanged, onHapus }) {
               </span>
               <span>{progress}%</span>
             </div>
-            <div
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={progress}
-              aria-label={`Progres unggah ${item.label}`}
-              className="mt-2 h-2 w-full overflow-hidden rounded-full bg-cream-deep"
-            >
-              <span
-                className="block h-full rounded-full bg-gradient-to-r from-emerald-600 to-leaf transition-[width] duration-200"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
+            <ProgressBar
+              value={progress}
+              size="sm"
+              label={`Progres unggah ${item.label}`}
+              className="mt-2"
+            />
           </div>
         ) : terunggah ? (
           <div className="space-y-3">

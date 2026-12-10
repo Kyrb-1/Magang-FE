@@ -1,6 +1,15 @@
 import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Clock3, CircleAlert, History, Search, Undo2 } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  CircleAlert,
+  History,
+  RefreshCw,
+  Search,
+  Undo2,
+} from "lucide-react";
+import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import EmptyState from "../../components/ui/EmptyState";
 import SelectMenu from "../../components/ui/SelectMenu";
 import StatusPill from "../../components/ui/StatusPill";
@@ -58,6 +67,7 @@ export default function RiwayatPage() {
   const [notice, setNotice] = useState("");
   const [batalError, setBatalError] = useState("");
   const [batalPendingId, setBatalPendingId] = useState(null);
+  const [batalTarget, setBatalTarget] = useState(null);
 
   const params = useMemo(
     () => ({ q: q.trim(), status, urutan, page: Math.max(1, page) }),
@@ -91,6 +101,7 @@ export default function RiwayatPage() {
     try {
       const payload = await batalLamaran(id);
       setNotice(payload?.message ?? "Lamaran dibatalkan.");
+      setBatalTarget(null);
       reload();
     } catch (err) {
       const gagalServer = Number(err?.response?.status) >= 500;
@@ -103,6 +114,18 @@ export default function RiwayatPage() {
     } finally {
       setBatalPendingId(null);
     }
+  };
+
+  const bukaBatal = (item) => {
+    setBatalError("");
+    setBatalTarget(item);
+  };
+
+  const tutupBatal = () => {
+    if (batalPendingId) return;
+
+    setBatalError("");
+    setBatalTarget(null);
   };
 
   return (
@@ -118,7 +141,7 @@ export default function RiwayatPage() {
           <p className="mt-1.5 text-[13px] text-moss">
             {loading
               ? "Memuat riwayat lamaran..."
-              : `${total} pendaftaran${hasFilter ? " (sesuai filter)" : ""}.`}
+              : `${total} lamaran${hasFilter ? " sesuai filter" : " tercatat"}.`}
           </p>
         </div>
       </div>
@@ -216,46 +239,72 @@ export default function RiwayatPage() {
             return (
               <article
                 key={item.id}
-                className="flex items-start justify-between gap-3 rounded-[22px] border border-ink/5 bg-white/70 p-4"
+                className="flex flex-col gap-3 rounded-[22px] border border-ink/10 bg-white p-4 shadow-[0_1px_2px_rgba(10,28,19,0.05)] sm:p-5"
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-[13px] font-extrabold text-ink truncate">{posisi}</h3>
-                    <StatusPill tone={tone}>{label}</StatusPill>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="truncate text-[14px] leading-snug font-extrabold text-ink">
+                        {posisi}
+                      </h3>
+                      <StatusPill tone={tone}>{label}</StatusPill>
+                    </div>
+
+                    <p className="mt-1 text-[12.5px] font-semibold text-ink/75">{perusahaan}</p>
+
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                      <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-moss">
+                        <CalendarDays
+                          className="size-3.5 shrink-0 text-moss/70"
+                          aria-hidden="true"
+                        />
+                        Dikirim {formatWaktu(item.tanggal_daftar)}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-moss">
+                        <RefreshCw className="size-3.5 shrink-0 text-moss/70" aria-hidden="true" />
+                        Diperbarui {formatWaktu(item.diperbarui)}
+                      </span>
+                    </div>
                   </div>
-                  <p className="mt-1 text-[12px] font-semibold text-moss">{perusahaan}</p>
-                  <p className="mt-1.5 text-[11.5px] text-moss">
-                    Dikirim {formatWaktu(item.tanggal_daftar)}
-                  </p>
-                  {item.catatan && (
-                    <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink/80 italic">
-                      {item.catatan}
-                    </p>
-                  )}
-                  <p className="mt-1.5 text-[10.5px] text-moss/70 uppercase tracking-wide">
-                    Diperbarui {formatWaktu(item.diperbarui)}
-                  </p>
+
+                  <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 sm:mt-0.5">
+                    {item.bisa_dibatalkan && (
+                      <button
+                        type="button"
+                        onClick={() => bukaBatal(item)}
+                        disabled={isPending}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-red-600/20 bg-red-50 px-3.5 py-1.5 text-[11.5px] font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        <Undo2 className="size-3" aria-hidden="true" />
+                        {isPending ? "Membatalkan..." : "Batalkan"}
+                      </button>
+                    )}
+
+                    <Link
+                      to={`/siswa/lamaran/${item.id}/timeline`}
+                      className="group inline-flex items-center gap-2 rounded-full border border-leaf/25 bg-sprout/60 px-4 py-2 text-[12px] font-bold text-forest transition-colors hover:border-leaf/40 hover:bg-sprout focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf/40"
+                    >
+                      Lihat timeline
+                      <ArrowRight
+                        className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </div>
                 </div>
 
-                {item.bisa_dibatalkan && (
-                  <button
-                    type="button"
-                    onClick={() => batal(item.id)}
-                    disabled={isPending}
-                    className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-red-600/20 bg-red-50 px-3.5 py-1.5 text-[11.5px] font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                {item.catatan && (
+                  <p
+                    className={`w-full rounded-xl border px-3 py-2 text-[12px] leading-relaxed break-words ${
+                      tone === "danger"
+                        ? "border-red-600/15 bg-red-50 text-red-900"
+                        : "border-amber-700/15 bg-amber-50 text-amber-900"
+                    }`}
                   >
-                    <Undo2 className="size-3" aria-hidden="true" />
-                    {isPending ? "Membatalkan..." : "Batalkan"}
-                  </button>
+                    <span className="font-bold">Catatan: </span>
+                    <span className="font-medium">{item.catatan}</span>
+                  </p>
                 )}
-
-                <Link
-                  to={`/siswa/lamaran/${item.id}/timeline`}
-                  className="mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-ink/5 bg-white px-3 py-1.5 text-[11.5px] font-bold text-moss transition hover:text-ink"
-                >
-                  <Clock3 className="size-3" aria-hidden="true" />
-                  Timeline
-                </Link>
               </article>
             );
           })}
@@ -281,8 +330,28 @@ export default function RiwayatPage() {
       {!loading && !error && total > 0 && hasBatal && (
         <p className="flex items-start gap-2 text-[11.5px] leading-relaxed text-moss/70">
           <History className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          Hanya lamaran dengan status “Menunggu verifikasi” yang bisa dibatalkan.
+          Hanya lamaran dengan status “Menunggu konfirmasi” yang bisa dibatalkan.
         </p>
+      )}
+
+      {batalTarget && (
+        <ConfirmDialog
+          open
+          title="Batalkan lamaran ini?"
+          description={`Lamaran untuk ${
+            batalTarget.lowongan?.posisi ?? "lowongan ini"
+          } di ${
+            batalTarget.lowongan?.perusahaan ?? "perusahaan tujuan"
+          } akan dibatalkan. Anda dapat melamar ulang selama lowongan masih dibuka.`}
+          confirmLabel="Batalkan lamaran"
+          pendingLabel="Membatalkan..."
+          pending={Boolean(batalPendingId)}
+          error={batalError}
+          tone="danger"
+          icon={Undo2}
+          onConfirm={() => batal(batalTarget.id)}
+          onClose={tutupBatal}
+        />
       )}
     </div>
   );

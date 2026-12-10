@@ -150,7 +150,7 @@ export default function LowonganTable({
                     {terisi} / {kuota}
                   </p>
                   <p className="text-[11.5px] text-moss">
-                    {sisaKuota > 0 ? `Sisa ${sisaKuota} kursi` : "Kuota penuh"}
+                    {sisaKuota > 0 ? `Sisa ${sisaKuota} kuota` : "Kuota penuh"}
                   </p>
                 </td>
                 <td className={`${cellClass} w-px whitespace-nowrap`}>

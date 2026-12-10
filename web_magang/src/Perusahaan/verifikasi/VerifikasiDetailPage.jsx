@@ -11,6 +11,7 @@ import { Link, useParams } from "react-router-dom";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import EmptyState from "../../components/ui/EmptyState";
 import Panel from "../../components/ui/Panel";
+import ProgressBar from "../../components/ui/ProgressBar";
 import StatusPill from "../../components/ui/StatusPill";
 import useApiResource from "../../hooks/useApiResource";
 import usePageTitle from "../../hooks/usePageTitle";
@@ -337,12 +338,10 @@ export default function VerifikasiDetailPage() {
 
             {jumlahDokumen > 0 && (
               <div className="mt-4">
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-cream-deep">
-                  <span
-                    className="block h-full rounded-full bg-gradient-to-r from-emerald-600 to-leaf transition-[width] duration-300"
-                    style={{ width: `${persenSelesai}%` }}
-                  />
-                </div>
+                <ProgressBar
+                  value={persenSelesai}
+                  label={`Dokumen diperiksa ${jumlahSelesai} dari ${jumlahDokumen}`}
+                />
                 <p className="mt-1.5 text-[11.5px] font-semibold text-moss">
                   {jumlahSelesai} dari {jumlahDokumen} dokumen sudah diputuskan.
                 </p>

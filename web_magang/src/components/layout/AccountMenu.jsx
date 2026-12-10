@@ -9,7 +9,13 @@ function Avatar({ name, avatarUrl, showAvatar, onError, sizeClass, textClass }) 
       className={`grid shrink-0 place-items-center overflow-hidden rounded-full bg-leaf font-bold text-white ${sizeClass} ${textClass}`}
     >
       {showAvatar ? (
-        <img src={avatarUrl} alt="" className="size-full object-cover" onError={onError} />
+        <img
+          src={avatarUrl}
+          alt=""
+          decoding="async"
+          className="size-full object-cover"
+          onError={onError}
+        />
       ) : (
         name.charAt(0).toUpperCase()
       )}
@@ -107,7 +113,7 @@ export default function AccountMenu({
                 aria-label="Perbesar foto profil"
                 className="size-10 shrink-0 cursor-zoom-in overflow-hidden rounded-full"
               >
-                <img src={avatarUrl} alt="" className="size-full object-cover" />
+                <img src={avatarUrl} alt="" decoding="async" className="size-full object-cover" />
               </button>
             ) : (
               <Avatar

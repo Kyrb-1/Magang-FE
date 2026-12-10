@@ -1,5 +1,5 @@
-import { ArrowRight, Play } from "lucide-react";
-import { heroAvatars, stats } from "../data";
+import { ArrowRight, Check, Play } from "lucide-react";
+import { landingHighlights } from "../data";
 import HeroPreview from "./HeroPreview";
 import Reveal from "./Reveal";
 
@@ -25,9 +25,8 @@ export default function Hero() {
 
             <Reveal delay={140}>
               <p className="mt-7 max-w-[30rem] text-[15.5px] leading-relaxed text-moss sm:text-base">
-                Satu profil, ratusan lowongan dari perusahaan yang serius membimbing. Pilih lowongan
-                yang sesuai, ajukan lamaran, dan pelajari keterampilan yang benar-benar dibutuhkan di
-                dunia kerja.
+                Temukan lowongan magang dari berbagai bidang. Bandingkan informasi yang tersedia,
+                ajukan lamaran, dan pantau perkembangannya dari satu akun.
               </p>
             </Reveal>
 
@@ -57,19 +56,12 @@ export default function Hero() {
 
             <Reveal delay={260}>
               <div className="mt-8 flex items-center gap-3">
-                <div className="flex -space-x-2.5">
-                  {heroAvatars.map((avatar) => (
-                    <span
-                      key={avatar.initials}
-                      className={`grid size-8 place-items-center rounded-full border-2 border-cream bg-gradient-to-br ${avatar.tone} text-[9.5px] font-bold text-white`}
-                    >
-                      {avatar.initials}
-                    </span>
-                  ))}
-                </div>
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sprout text-forest">
+                  <Check className="size-4" aria-hidden="true" />
+                </span>
                 <p className="text-xs leading-snug text-moss">
-                  <span className="font-bold text-ink">4.800+ siswa sekolah</span> telah memulai
-                  <br className="hidden sm:block" /> tahun ini. Kapan giliran Anda?
+                  <span className="font-bold text-ink">Pilih dengan lebih yakin.</span>
+                  <br className="hidden sm:block" /> Periksa detail lowongan sebelum melamar.
                 </p>
               </div>
             </Reveal>
@@ -82,12 +74,17 @@ export default function Hero() {
 
         <Reveal delay={120}>
           <div className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10 sm:mt-20 sm:grid-cols-4">
-            {stats.map((stat) => (
-              <div key={stat.label} className="bg-cream/95 px-5 py-6 backdrop-blur sm:px-6">
-                <p className="text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">
-                  {stat.value}
+            {landingHighlights.map((highlight) => (
+              <div
+                key={highlight.title}
+                className="bg-cream/95 px-5 py-6 backdrop-blur sm:px-6"
+              >
+                <p className="text-base leading-snug font-extrabold tracking-tight sm:text-lg">
+                  {highlight.title}
                 </p>
-                <p className="mt-1 text-[11.5px] leading-snug text-moss sm:text-xs">{stat.label}</p>
+                <p className="mt-2 text-[11.5px] leading-snug text-moss sm:text-xs">
+                  {highlight.description}
+                </p>
               </div>
             ))}
           </div>

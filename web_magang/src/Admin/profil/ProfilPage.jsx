@@ -85,7 +85,7 @@ export default function ProfilPage() {
           </button>
         </div>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="grid items-start gap-5 lg:grid-cols-[1.15fr_0.85fr]">
           <Panel
             title="Informasi akun"
             description="Data akun admin yang sedang Anda gunakan."
@@ -114,11 +114,6 @@ export default function ProfilPage() {
                   <InfoLine icon={AtSign} label="Username" value={data?.username} />
                   <InfoLine icon={ShieldCheck} label="Peran" value={role} />
                 </div>
-
-                <p className="mt-3 text-[11.5px] leading-relaxed text-moss">
-                  Username admin dikelola melalui sistem. Email dapat diperbarui pada panel Ubah
-                  email di samping.
-                </p>
               </>
             )}
           </Panel>

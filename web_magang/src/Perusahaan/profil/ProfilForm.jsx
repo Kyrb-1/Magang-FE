@@ -139,7 +139,7 @@ export default function ProfilForm({ profil, onSaved, onLogoUploaded }) {
       )}
 
       <div className="flex items-center gap-4 rounded-2xl border border-ink/5 bg-cream/60 p-3.5">
-        <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-cream-deep text-moss">
+        <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-cream-deep text-moss">
           {logoPreview ? (
             <button
               type="button"

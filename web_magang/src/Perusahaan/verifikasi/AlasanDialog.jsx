@@ -24,6 +24,7 @@ export default function AlasanDialog({
   error = "",
   tone = "danger",
   emptyMessage = "Catatan wajib diisi.",
+  placeholder = "Tuliskan catatan yang jelas untuk pelamar...",
   onSubmit,
   onClose,
 }) {
@@ -107,7 +108,7 @@ export default function AlasanDialog({
           rows={4}
           maxLength={1000}
           autoFocus
-          placeholder="Tuliskan catatan yang jelas untuk pelamar..."
+          placeholder={placeholder}
           className="mt-1.5 w-full resize-y rounded-2xl border border-ink/12 bg-white px-4 py-3 text-[13.5px] text-ink transition placeholder:text-moss/50 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 focus:outline-none"
         />
         <div className="mt-1 flex items-center justify-between gap-3">

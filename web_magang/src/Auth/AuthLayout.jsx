@@ -14,9 +14,11 @@ export default function AuthLayout({ title, description, benefits, children }) {
           <h2 className="text-[2rem] leading-[1.08] font-extrabold tracking-[-0.03em] xl:text-[2.4rem]">
             {title}
           </h2>
-          <p className="mt-4 max-w-[24rem] text-[14px] leading-relaxed text-emerald-100/75">
-            {description}
-          </p>
+          {description ? (
+            <p className="mt-4 max-w-[24rem] text-[14px] leading-relaxed text-emerald-100/75">
+              {description}
+            </p>
+          ) : null}
 
           <ul className="mt-9 space-y-3.5">
             {benefits.map((benefit) => (

@@ -244,8 +244,7 @@ export default function LoginPage() {
       ) : (
         <>
           <AuthHeading
-            title="Selamat datang kembali"
-            description="Masuk dengan email atau username akun Anda. Akun admin akan diminta kode OTP yang dikirim ke email."
+            title="Masuk ke akun Anda"
           />
 
           <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">

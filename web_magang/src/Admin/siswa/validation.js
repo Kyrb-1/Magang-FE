@@ -1,7 +1,6 @@
 const REQUIRED_FIELDS = {
   nis: "NIS wajib diisi.",
-  kelas: "Kelas wajib diisi.",
-  jurusan: "Jurusan wajib diisi.",
+  jurusan: "Jurusan wajib dipilih.",
 };
 
 export function validateSiswa(values) {

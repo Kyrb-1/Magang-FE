@@ -14,8 +14,8 @@ export function bacaKuota(lowongan) {
   );
   const punyaKuota = kuota !== null && kuota > 0;
   const terisiDariSisa =
-    punyaKuota && sisaServer !== null && sisaServer < kuota
-      ? Math.max(kuota - sisaServer, 0)
+    punyaKuota && sisaServer !== null
+      ? Math.min(Math.max(kuota - sisaServer, 0), kuota)
       : null;
   const terisi = terisiServer ?? terisiDariSisa ?? 0;
   const sisa =

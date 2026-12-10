@@ -9,9 +9,12 @@ import usePageTitle from "../hooks/usePageTitle";
 import useSession from "../hooks/useSession";
 import { fetchProfile } from "./api";
 import Panel from "../components/ui/Panel";
+import ProfileAvatar from "../components/ui/ProfileAvatar";
+import ProgressBar from "../components/ui/ProgressBar";
 import StatCard from "../components/ui/StatCard";
 import StatusPill from "../components/ui/StatusPill";
 import { formatTanggal } from "../lib/format";
+import { resolveFotoUrl } from "../lib/profilePhoto";
 import { listLowongan } from "./lowongan/api";
 import { statusLabels, statusPendaftaranTones } from "./lowongan/constants";
 import { listSiswa } from "./siswa/api";
@@ -107,7 +110,7 @@ export default function DashboardPage() {
           to="/admin/lowongan"
         />
       </div>
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         <Panel
           title="Siswa terbaru"
           description="Lima akun siswa yang paling baru ditambahkan."
@@ -122,13 +125,21 @@ export default function DashboardPage() {
             <ul className="divide-y divide-ink/5">
               {siswaTerbaru.data.items.map((siswa) => (
                 <li key={siswa.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-leaf text-[12px] font-extrabold text-white">
-                    {siswa.nama_lengkap?.charAt(0)?.toUpperCase() ?? "S"}
-                  </span>
-                  <div className="min-w-0 flex-1">
+                  <ProfileAvatar
+                    name={siswa.nama_lengkap}
+                    photoUrl={resolveFotoUrl(siswa)}
+                    className="bg-gradient-to-br from-emerald-500 to-leaf text-white"
+                  />
+                  <div className="min-w-0 flex-[0.75]">
                     <p className="truncate text-[12.5px] font-extrabold text-ink">{siswa.nama_lengkap}</p>
                     <p className="truncate text-[11.5px] text-moss">
                       {siswa.kelas || "Tanpa kelas"} • {siswa.jurusan || "Tanpa jurusan"}
+                    </p>
+                  </div>
+                  <div className="hidden min-w-0 flex-[1.25] border-l border-ink/10 pl-4 sm:block">
+                    <p className="text-[10px] font-semibold tracking-wide text-moss/70 uppercase">NIS</p>
+                    <p className="truncate text-[11.5px] font-bold text-ink">
+                      {siswa.nis || "Belum tersedia"}
                     </p>
                   </div>
                   <StatusPill tone={siswa.akun?.status === "aktif" ? "success" : "neutral"}>
@@ -194,12 +205,10 @@ export default function DashboardPage() {
           <EmptyNote>Belum ada lowongan untuk dihitung.</EmptyNote>
         ) : (
           <>
-            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-cream-deep">
-              <span
-                className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-leaf"
-                style={{ width: `${persenBuka}%` }}
-              />
-            </div>
+            <ProgressBar
+              value={persenBuka}
+              label={`Lowongan dibuka ${jumlahBuka} dari ${totalLowongan}`}
+            />
             <div className="mt-3 flex items-center justify-between text-[12px] font-bold">
               <span className="text-emerald-800">Dibuka {jumlahBuka} ({persenBuka}%)</span>
               <span className="text-moss">Ditutup {jumlahTutup}</span>
