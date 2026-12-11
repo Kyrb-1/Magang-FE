@@ -9,6 +9,7 @@ import ToastNotice from "../../components/ui/ToastNotice";
 import useApiResource from "../../hooks/useApiResource";
 import usePageTitle from "../../hooks/usePageTitle";
 import { getProfilPerusahaan } from "../api";
+import DeleteAccountForm from "./DeleteAccountForm";
 import EmailForm from "./EmailForm";
 import PasswordForm from "./PasswordForm";
 import ProfilForm from "./ProfilForm";
@@ -137,6 +138,13 @@ export default function ProfilPage() {
               ) : (
                 <PasswordForm onSaved={setNotice} />
               )}
+            </Panel>
+
+            <Panel
+              title="Hapus akun perusahaan"
+              description="Hapus akun dan data perusahaan secara permanen."
+            >
+              <DeleteAccountForm />
             </Panel>
           </div>
         </div>

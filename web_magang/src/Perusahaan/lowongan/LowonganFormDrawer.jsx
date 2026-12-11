@@ -92,6 +92,11 @@ export default function LowonganFormDrawer({ lowonganId, onClose, onSaved }) {
         onSaved("Lowongan baru berhasil ditambahkan.");
       }
     } catch (error) {
+      if (error?.response?.status === 403) {
+        setFormError("Akun belum diverifikasi oleh admin. Anda dapat menambah lowongan setelah akun disetujui.");
+        return;
+      }
+
       const parsed = parseValidationError(error);
       const entries = Object.entries(parsed.fields);
       const mapped = entries.filter(([field]) => knownFields.has(field));

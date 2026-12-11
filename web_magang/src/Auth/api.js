@@ -12,6 +12,9 @@ const SERVER_FIELD_MAP = {
   email: "email",
   username: "username",
   no_telepon: "phone",
+  nama: "companyName",
+  bidang: "industry",
+  alamat: "address",
   role: "role",
   password: "password",
   password_confirmation: "confirmPassword",
@@ -46,22 +49,44 @@ function storeAuth(payload) {
 }
 
 export async function registerAccount(values) {
-  const { data } = await api.post("/register", {
-    name: values.name.trim(),
+  const credentials = {
     email: values.email.trim(),
     username: values.username.trim(),
     no_telepon: normalizePhone(values.phone),
-    role: values.role,
     password: values.password,
     password_confirmation: values.confirmPassword,
+  };
+  const isCompany = values.role === "perusahaan";
+  const endpoint = isCompany ? "/perusahaan/register" : "/register";
+  const { data } = await api.post(endpoint, {
+    ...credentials,
+    ...(isCompany
+      ? {
+          nama: values.companyName.trim(),
+          bidang: values.industry.trim(),
+          alamat: values.address.trim(),
+        }
+      : { name: values.name.trim(), role: values.role }),
   });
 
-  storeAuth(data);
+  if (values.role !== "perusahaan" || data?.data?.token) {
+    storeAuth(data);
+  }
+
   return data;
 }
 
 export async function loginAccount(values) {
   const { data } = await api.post("/login", {
+    username: values.identity.trim(),
+    password: values.password,
+  });
+
+  return data;
+}
+
+export async function loginPerusahaanAccount(values) {
+  const { data } = await api.post("/perusahaan/login", {
     username: values.identity.trim(),
     password: values.password,
   });
@@ -92,10 +117,18 @@ export async function verifikasiOtpAdmin({ email, otpCode }) {
   return data;
 }
 
-export function isAdminAuthRejected(error) {
+export function isAuthRejected(error) {
   const status = error?.response?.status;
 
   return status === 401 || status === 403 || status === 404;
+}
+
+export function isNotCompanyAccount(error) {
+  return (
+    error?.response?.status === 403 &&
+    (error?.response?.data?.code === "NOT_COMPANY_ACCOUNT" ||
+      error?.response?.data?.message === "Akun ini bukan akun perusahaan.")
+  );
 }
 
 export async function mintaResetPassword({ email }) {

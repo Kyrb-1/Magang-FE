@@ -47,3 +47,11 @@ export async function ubahPasswordPerusahaan(values) {
 
   return data;
 }
+
+export async function hapusAkunPerusahaan(password) {
+  const { data } = await api.delete(`${AKUN_ENDPOINT}/akun`, {
+    data: { password },
+  });
+
+  return data;
+}

@@ -26,7 +26,7 @@ export default function PendaftarTable({ items, loading, hasFilter }) {
         title={hasFilter ? "Tidak ada pendaftar sesuai filter" : "Belum ada pendaftar"}
         description={
           hasFilter
-            ? "Ubah atau reset filter status untuk melihat pendaftar lainnya."
+            ? "Pilih status lain untuk melihat pendaftar lainnya."
             : "Pendaftar yang melamar lowongan ini akan muncul di sini."
         }
       />

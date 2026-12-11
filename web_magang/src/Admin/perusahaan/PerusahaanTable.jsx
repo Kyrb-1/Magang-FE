@@ -5,7 +5,7 @@ import StatusPill from "../../components/ui/StatusPill";
 import { readStatusPerusahaan } from "./constants";
 import { resolveLogoUrl } from "./api";
 
-const cellClass = "border-y border-ink/5 bg-white/70 px-4 py-3";
+const cellClass = "border-y border-ink/5 bg-white/70 px-2 py-3 sm:px-3";
 
 function CompanyLogo({ perusahaan }) {
   const [gagal, setGagal] = useState(false);
@@ -72,15 +72,15 @@ export default function PerusahaanTable({ items, loading, error, onDetail, onRet
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[980px] border-separate border-spacing-y-1.5 text-left">
+    <div className="w-full min-w-0">
+      <table className="w-full table-fixed border-separate border-spacing-y-1.5 text-left">
         <thead>
           <tr className="text-[10.5px] font-bold tracking-[0.1em] text-moss/70 uppercase">
-            <th className="px-4 pb-1 font-bold">Perusahaan</th>
-            <th className="px-4 pb-1 font-bold">Kontak</th>
-            <th className="px-4 pb-1 font-bold">Lowongan</th>
-            <th className="px-4 pb-1 font-bold">Status</th>
-            <th className="px-4 pb-1 text-right font-bold">Aksi</th>
+            <th className="w-[56%] px-2 pb-1 font-bold lg:w-[27%]">Perusahaan</th>
+            <th className="hidden px-3 pb-1 font-bold lg:table-cell lg:w-[27%]">Kontak</th>
+            <th className="hidden px-3 pb-1 font-bold lg:table-cell lg:w-[16%]">Lowongan</th>
+            <th className="w-[22%] px-2 pb-1 font-bold lg:w-[13%]">Status</th>
+            <th className="w-[22%] px-2 pb-1 text-right font-bold lg:w-[17%]">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -90,7 +90,7 @@ export default function PerusahaanTable({ items, loading, error, onDetail, onRet
             return (
               <tr key={perusahaan.id} className="group">
                 <td className={`${cellClass} rounded-l-2xl border-l`}>
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-2 sm:gap-3">
                     <CompanyLogo perusahaan={perusahaan} />
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-extrabold text-ink">
@@ -102,7 +102,7 @@ export default function PerusahaanTable({ items, loading, error, onDetail, onRet
                     </div>
                   </div>
                 </td>
-                <td className={cellClass}>
+                <td className={`${cellClass} hidden lg:table-cell`}>
                   <p className="truncate text-[12.5px] font-bold text-ink">
                     {perusahaan.akun?.email ?? "—"}
                   </p>
@@ -110,7 +110,7 @@ export default function PerusahaanTable({ items, loading, error, onDetail, onRet
                     {perusahaan.no_telepon || "Nomor belum diisi"}
                   </p>
                 </td>
-                <td className={cellClass}>
+                <td className={`${cellClass} hidden lg:table-cell`}>
                   <p className="text-[12.5px] font-bold text-ink">
                     {perusahaan.lowongan_dibuka ?? 0} dibuka
                   </p>
@@ -127,10 +127,10 @@ export default function PerusahaanTable({ items, loading, error, onDetail, onRet
                       type="button"
                       onClick={() => onDetail(perusahaan.id)}
                       aria-label={`Lihat detail ${perusahaan.nama}`}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3.5 py-2 text-[11.5px] font-bold text-moss transition hover:text-ink"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-2.5 py-2 text-[11.5px] font-bold text-moss transition hover:text-ink sm:px-3.5"
                     >
                       <Eye className="size-3.5" aria-hidden="true" />
-                      Detail
+                      <span className="hidden sm:inline">Detail</span>
                     </button>
                   </div>
                 </td>

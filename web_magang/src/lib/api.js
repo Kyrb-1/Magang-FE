@@ -5,6 +5,8 @@ import { clearSession, getSession } from "./session";
 const PUBLIC_ENDPOINTS = [
   "/login",
   "/register",
+  "/perusahaan/login",
+  "/perusahaan/register",
   "/admin/login",
   "/admin/verify-otp",
   "/forgot-password",

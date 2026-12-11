@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { ChevronLeft, ChevronRight, Info, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Info, Search } from "lucide-react";
 import useApiResource from "../../hooks/useApiResource";
 import useDebouncedValue from "../../hooks/useDebouncedValue";
 import usePageTitle from "../../hooks/usePageTitle";
@@ -41,12 +41,6 @@ export default function LowonganPage() {
   const firstRow = total ? (activePage - 1) * rowsPerPage + 1 : 0;
   const lastRow = Math.min(activePage * rowsPerPage, total);
   const hasFilter = Boolean(search || status);
-
-  const resetFilter = () => {
-    setSearch("");
-    setStatus("");
-    setPage(1);
-  };
 
 //
 
@@ -121,16 +115,6 @@ export default function LowonganPage() {
             className="lg:w-[130px]"
           />
 
-          {hasFilter && (
-            <button
-              type="button"
-              onClick={resetFilter}
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink/10 bg-white px-4 text-[12px] font-bold text-moss transition hover:text-ink"
-            >
-              <X className="size-3.5" aria-hidden="true" />
-              Reset
-            </button>
-          )}
         </div>
         <div className="mt-4">
           <LowonganTable items={items} loading={loading} error={error} onRetry={reload} />

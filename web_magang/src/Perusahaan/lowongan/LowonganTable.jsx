@@ -54,12 +54,18 @@ export default function LowonganTable({
   if (loading) return <TableSkeleton />;
 
   if (error) {
+    const belumDiverifikasi = error?.response?.status === 403;
+
     return (
       <div className="rounded-2xl border border-amber-700/15 bg-amber-50 px-5 py-6 text-center">
         <CircleAlert className="mx-auto size-6 text-amber-700" aria-hidden="true" />
-        <p className="mt-2 text-[13.5px] font-extrabold text-amber-900">Lowongan gagal dimuat</p>
+        <p className="mt-2 text-[13.5px] font-extrabold text-amber-900">
+          {belumDiverifikasi ? "Akun belum diverifikasi oleh admin" : "Lowongan gagal dimuat"}
+        </p>
         <p className="mt-1 text-[12.5px] leading-relaxed text-amber-800">
-          Periksa koneksi ke backend lalu coba lagi.
+          {belumDiverifikasi
+            ? "Anda dapat mengelola lowongan setelah akun perusahaan disetujui."
+            : "Periksa koneksi ke backend lalu coba lagi."}
         </p>
         <button
           type="button"

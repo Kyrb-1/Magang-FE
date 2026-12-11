@@ -1,4 +1,4 @@
-import { Briefcase, Building2, Target } from "lucide-react";
+import { Briefcase, Building2, FileText } from "lucide-react";
 import useApiResource from "../hooks/useApiResource";
 import usePageTitle from "../hooks/usePageTitle";
 import useSession from "../hooks/useSession";
@@ -9,8 +9,10 @@ import StatusPill from "../components/ui/StatusPill";
 import { formatTanggal } from "../lib/format";
 import { listLowonganPeserta } from "./lowongan/api";
 import { statusLabels, statusTones } from "./lowongan/constants";
+import { getRiwayatLamaran } from "./lamaran/api";
 
 const fetchLowongan = () => listLowonganPeserta();
+const fetchRiwayatLamaran = () => getRiwayatLamaran({ page: 1, per_page: 1 });
 
 function ListSkeleton({ rows = 4 }) {
   return (
@@ -37,6 +39,9 @@ export default function DashboardPage() {
   const { data, loading, error } = useApiResource(fetchLowongan, {
     key: "peserta:lowongan",
   });
+  const riwayatLamaran = useApiResource(fetchRiwayatLamaran, {
+    key: "peserta:lamaran:riwayat:dashboard",
+  });
 
   const items = data ?? [];
   const aktif = items.filter((lowongan) => lowongan.status === "aktif");
@@ -45,6 +50,9 @@ export default function DashboardPage() {
   const terisi = Math.max(totalKuota - sisaKuota, 0);
   const persenTerisi = totalKuota > 0 ? Math.round((terisi / totalKuota) * 100) : 0;
   const jumlahPerusahaan = new Set(aktif.map((lowongan) => lowongan.nama_perusahaan)).size;
+  const jumlahLamaran = Number(
+    riwayatLamaran.data?.meta?.total ?? riwayatLamaran.data?.items?.length ?? 0,
+  );
 
   const terdekat = [...aktif]
     .sort((a, b) =>
@@ -77,6 +85,13 @@ export default function DashboardPage() {
           </p>
         </div>
       )}
+      {riwayatLamaran.error && (
+        <div className="rounded-2xl border border-amber-700/15 bg-amber-50 px-4 py-3">
+          <p className="text-[12.5px] leading-relaxed text-amber-900">
+            Jumlah lamaran belum dapat dimuat. Periksa koneksi ke server lalu muat ulang.
+          </p>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
@@ -88,11 +103,12 @@ export default function DashboardPage() {
           hint="Lowongan yang masih menerima pendaftaran."
         />
         <StatCard
-          icon={Target}
-          label="Sisa kuota"
-          value={sisaKuota}
-          loading={loading}
-          hint="Kuota yang belum terisi."
+          icon={FileText}
+          label="Lamaran saya"
+          value={jumlahLamaran}
+          loading={riwayatLamaran.loading}
+          to="/siswa/lamaran"
+          hint="Lowongan yang sudah Anda lamar."
         />
         <StatCard
           icon={Building2}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { CircleAlert, Info, Search, X } from "lucide-react";
+import { CircleAlert, Info, Search } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import useApiResource from "../../hooks/useApiResource";
 import usePageTitle from "../../hooks/usePageTitle";
@@ -76,11 +76,6 @@ export default function LowonganPage() {
     });
   }, [items, search, status, sort]);
 
-  const resetFilter = () => {
-    setSearch("");
-    setStatus("");
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -142,16 +137,6 @@ export default function LowonganPage() {
           className="lg:w-[240px]"
         />
 
-        {hasFilter && (
-          <button
-            type="button"
-            onClick={resetFilter}
-            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink/10 bg-white px-4 text-[12px] font-bold text-moss transition hover:text-ink"
-          >
-            <X className="size-3.5" aria-hidden="true" />
-            Reset
-          </button>
-        )}
       </div>
 
       {loading ? (
@@ -172,27 +157,14 @@ export default function LowonganPage() {
           </button>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="space-y-3">
-          <EmptyState
-            title={items.length === 0 ? "Belum ada lowongan" : "Tidak ada lowongan yang cocok"}
-            description={
-              items.length === 0
-                ? "Lowongan yang dipublikasikan perusahaan akan muncul di sini."
-                : "Coba ubah kata kunci atau filter status yang dipilih."
-            }
-          />
-          {hasFilter && (
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={resetFilter}
-                className="rounded-full border border-ink/10 bg-white px-4 py-2 text-[12px] font-bold text-moss transition hover:text-ink"
-              >
-                Reset filter
-              </button>
-            </div>
-          )}
-        </div>
+        <EmptyState
+          title={items.length === 0 ? "Belum ada lowongan" : "Tidak ada lowongan yang cocok"}
+          description={
+            items.length === 0
+              ? "Lowongan yang dipublikasikan perusahaan akan muncul di sini."
+              : "Coba ubah kata kunci atau filter status yang dipilih."
+          }
+        />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((lowongan) => (

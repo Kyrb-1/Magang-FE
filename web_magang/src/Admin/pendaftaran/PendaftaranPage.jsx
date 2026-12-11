@@ -8,7 +8,6 @@ import {
   Clock,
   ClipboardList,
   Search,
-  X,
 } from "lucide-react";
 import Panel from "../../components/ui/Panel";
 import SelectMenu from "../../components/ui/SelectMenu";
@@ -63,12 +62,6 @@ export default function PendaftaranPage() {
   const firstRow = total ? (activePage - 1) * meta.perPage + 1 : 0;
   const lastRow = Math.min(activePage * meta.perPage, total);
   const hasFilter = Boolean(search || status);
-
-  const resetFilter = () => {
-    setSearch("");
-    setStatus("");
-    setPage(1);
-  };
 
   return (
     <div className="space-y-6">
@@ -178,16 +171,6 @@ export default function PendaftaranPage() {
             className="lg:w-[130px]"
           />
 
-          {hasFilter && (
-            <button
-              type="button"
-              onClick={resetFilter}
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink/10 bg-white px-4 text-[12px] font-bold text-moss transition hover:text-ink"
-            >
-              <X className="size-3.5" aria-hidden="true" />
-              Reset
-            </button>
-          )}
         </div>
 
         <div className="mt-4">

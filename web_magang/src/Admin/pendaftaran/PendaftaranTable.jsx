@@ -65,7 +65,7 @@ export default function PendaftaranTable({ items, loading, error, hasFilter, onR
         title={hasFilter ? "Tidak ada pendaftaran sesuai filter" : "Belum ada pendaftaran"}
         description={
           hasFilter
-            ? "Ubah kata kunci atau reset filter status untuk melihat pendaftaran lainnya."
+            ? "Ubah kata kunci atau pilih status lain untuk melihat pendaftaran lainnya."
             : "Pendaftaran yang dikirim siswa akan muncul di sini."
         }
       />

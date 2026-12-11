@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import Panel from "../../components/ui/Panel";
 import SelectMenu from "../../components/ui/SelectMenu";
 import useApiResource from "../../hooks/useApiResource";
@@ -63,13 +63,6 @@ export default function VerifikasiPage() {
   const hasFilter = Boolean(q.trim() || status || lowonganId);
   const pesanError =
     error?.response?.data?.message ?? "Daftar verifikasi gagal dimuat. Periksa koneksi lalu coba lagi.";
-
-  const resetFilter = () => {
-    setQ("");
-    setStatus("");
-    setLowonganId("");
-    setPage(1);
-  };
 
   return (
     <div className="space-y-6">
@@ -160,16 +153,6 @@ export default function VerifikasiPage() {
             className="lg:w-[130px]"
           />
 
-          {hasFilter && (
-            <button
-              type="button"
-              onClick={resetFilter}
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink/10 bg-white px-4 text-[12px] font-bold text-moss transition hover:text-ink"
-            >
-              <X className="size-3.5" aria-hidden="true" />
-              Reset
-            </button>
-          )}
         </div>
 
         <div className="mt-4">

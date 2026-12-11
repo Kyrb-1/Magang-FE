@@ -3,7 +3,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Search,
-  X,
 } from "lucide-react";
 import useApiResource from "../../hooks/useApiResource";
 import useDebouncedValue from "../../hooks/useDebouncedValue";
@@ -65,13 +64,6 @@ export default function SiswaPage() {
   const firstRow = total ? (activePage - 1) * rowsPerPage + 1 : 0;
   const lastRow = Math.min(activePage * rowsPerPage, total);
   const hasFilter = Boolean(search || kelas || jurusan);
-
-  const resetFilter = () => {
-    setSearch("");
-    setKelas("");
-    setJurusan("");
-    setPage(1);
-  };
 
   const handleSaved = (message) => {
     setEditingId(null);
@@ -173,16 +165,6 @@ export default function SiswaPage() {
             className="lg:w-[130px]"
           />
 
-          {hasFilter && (
-            <button
-              type="button"
-              onClick={resetFilter}
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink/10 bg-white px-4 text-[12px] font-bold text-moss transition hover:text-ink"
-            >
-              <X className="size-3.5" aria-hidden="true" />
-              Reset
-            </button>
-          )}
         </div>
 
         <div className="mt-4">

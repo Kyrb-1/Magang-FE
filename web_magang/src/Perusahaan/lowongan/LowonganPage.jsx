@@ -7,7 +7,6 @@ import {
   LockOpen,
   Plus,
   Search,
-  X,
 } from "lucide-react";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
 import Panel from "../../components/ui/Panel";
@@ -57,15 +56,10 @@ export default function LowonganPage() {
   const total = meta.total;
   const activePage = meta.page;
   const lastPage = Math.max(meta.lastPage, 1);
+  const akunBelumDiverifikasi = error?.response?.status === 403;
   const firstRow = total ? (activePage - 1) * meta.perPage + 1 : 0;
   const lastRow = Math.min(activePage * meta.perPage, total);
   const hasFilter = Boolean(search || status);
-
-  const resetFilter = () => {
-    setSearch("");
-    setStatus("");
-    setPage(1);
-  };
 
   const openCreate = () => {
     setDrawer({ open: true, lowonganId: null });
@@ -164,7 +158,8 @@ export default function LowonganPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-700 to-leaf px-4 py-2.5 text-[12.5px] font-bold text-white shadow-[0_12px_26px_-16px_rgba(5,120,70,0.9)] transition hover:-translate-y-0.5"
+            disabled={akunBelumDiverifikasi}
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-700 to-leaf px-4 py-2.5 text-[12.5px] font-bold text-white shadow-[0_12px_26px_-16px_rgba(5,120,70,0.9)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus className="size-4" aria-hidden="true" />
             Tambah lowongan
@@ -227,16 +222,6 @@ export default function LowonganPage() {
             className="lg:w-[130px]"
           />
 
-          {hasFilter && (
-            <button
-              type="button"
-              onClick={resetFilter}
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink/10 bg-white px-4 text-[12px] font-bold text-moss transition hover:text-ink"
-            >
-              <X className="size-3.5" aria-hidden="true" />
-              Reset
-            </button>
-          )}
         </div>
 
         <div className="mt-4">

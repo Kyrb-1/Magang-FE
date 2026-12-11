@@ -5,9 +5,9 @@ export const roleOptions = [
     description: "Siswa sekolah atau pencari tempat magang",
   },
   {
-    value: "pembimbing",
-    label: "Pemberi lowongan",
-    description: "Perusahaan, tim rekrutmen, atau pembimbing",
+    value: "perusahaan",
+    label: "Perusahaan / pemberi lowongan",
+    description: "Perusahaan atau tim rekrutmen yang membuka lowongan",
   },
 ];
 

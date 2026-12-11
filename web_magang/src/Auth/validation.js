@@ -26,10 +26,12 @@ export function isUsernameValid(value) {
 export function validateRegister(values) {
   const errors = {};
 
-  if (!values.name.trim()) {
-    errors.name = "Nama lengkap wajib diisi.";
-  } else if (values.name.trim().length < 3) {
-    errors.name = "Nama minimal 3 karakter.";
+  if (values.role !== "perusahaan") {
+    if (!values.name.trim()) {
+      errors.name = "Nama lengkap wajib diisi.";
+    } else if (values.name.trim().length < 3) {
+      errors.name = "Nama minimal 3 karakter.";
+    }
   }
 
   if (!values.email.trim()) {
@@ -52,6 +54,20 @@ export function validateRegister(values) {
 
   if (!values.role) {
     errors.role = "Pilih salah satu peran terlebih dahulu.";
+  }
+
+  if (values.role === "perusahaan") {
+    if (!values.companyName.trim()) {
+      errors.companyName = "Nama perusahaan wajib diisi.";
+    }
+
+    if (!values.industry.trim()) {
+      errors.industry = "Bidang perusahaan wajib diisi.";
+    }
+
+    if (!values.address.trim()) {
+      errors.address = "Alamat perusahaan wajib diisi.";
+    }
   }
 
   if (!values.password) {

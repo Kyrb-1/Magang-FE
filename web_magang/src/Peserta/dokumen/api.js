@@ -34,11 +34,14 @@ export async function unduhDokumen(jenis, namaFile) {
   const anchor = document.createElement("a");
 
   anchor.href = url;
-  anchor.download = namaFile || `dokumen-${jenis}`;
+  anchor.download =
+    bacaNamaUnduhan(response.headers["content-disposition"]) ||
+    namaFile ||
+    `dokumen-${jenis}`;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export async function ambilFileDokumen(jenis, namaFile) {
@@ -67,6 +70,22 @@ export async function pesanKesalahan(error, fallback) {
   }
 
   return payload?.message ?? fallback;
+}
+
+function bacaNamaUnduhan(contentDisposition) {
+  if (typeof contentDisposition !== "string") return null;
+
+  const encoded = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+  const plain = contentDisposition.match(/filename="?([^";]+)"?/i)?.[1];
+  const nama = encoded ?? plain;
+
+  if (!nama) return null;
+
+  try {
+    return encoded ? decodeURIComponent(nama) : nama;
+  } catch {
+    return nama;
+  }
 }
 
 function isDokumen(value) {

@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { AtSign, KeyRound } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import ToastNotice from "../components/ui/ToastNotice";
 import usePageTitle from "../hooks/usePageTitle";
 import {
   describeAuthError,
-  isAdminAuthRejected,
+  isAuthRejected,
+  isNotCompanyAccount,
   loginAccount,
+  loginPerusahaanAccount,
   mintaOtpAdmin,
   storeAuthPayload,
   verifikasiOtpAdmin,
@@ -48,7 +50,9 @@ export default function LoginPage() {
   const [otpCode, setOtpCode] = useState("");
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
-  const [notice, setNotice] = useState("");
+  const location = useLocation();
+  const [notice, setNotice] = useState(location.state?.notice ?? "");
+  const [noticeType, setNoticeType] = useState(location.state?.notice ? "success" : "info");
   const [pending, setPending] = useState(false);
   const navigate = useNavigate();
   const panel = authPanels.login;
@@ -85,6 +89,7 @@ export default function LoginPage() {
   const masukModeOtp = (email, payload) => {
     setAdminEmail(email);
     setNotice(payload?.message ?? `Kode OTP telah dikirim ke ${email}.`);
+    setNoticeType("info");
     setOtpCode("");
     setErrors({});
     setFormError("");
@@ -116,11 +121,22 @@ export default function LoginPage() {
           masukModeOtp(identity, payload);
           return;
         } catch (error) {
-          if (!isAdminAuthRejected(error)) throw error;
+          if (!isAuthRejected(error)) throw error;
         }
       }
 
-      const payload = await loginAccount({ identity, password });
+      let payload;
+
+      try {
+        payload = await loginPerusahaanAccount({ identity, password });
+      } catch (error) {
+        if (error?.response?.status !== 401 && !isNotCompanyAccount(error)) {
+          throw error;
+        }
+
+        payload = await loginAccount({ identity, password });
+      }
+
       const user = payload?.data?.user;
 
       if (user?.role === "admin") {
@@ -191,6 +207,12 @@ export default function LoginPage() {
 
   return (
     <AuthLayout {...panel}>
+      <ToastNotice
+        message={notice}
+        onClose={() => setNotice("")}
+        type={noticeType}
+      />
+
       {otpStep ? (
         <>
           <AuthHeading
@@ -199,7 +221,6 @@ export default function LoginPage() {
           />
 
           <form onSubmit={handleOtpSubmit} noValidate className="mt-7 space-y-4">
-            <ToastNotice message={notice} onClose={() => setNotice("")} />
             <FormAlert>{formError}</FormAlert>
 
             <TextField
@@ -290,7 +311,7 @@ export default function LoginPage() {
               to="/daftar"
               className="font-bold text-emerald-800 underline decoration-emerald-700/30 underline-offset-4 hover:decoration-emerald-700"
             >
-              Daftar gratis
+              Daftar
             </Link>
           </p>
         </>

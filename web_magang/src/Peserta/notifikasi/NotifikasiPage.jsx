@@ -7,7 +7,6 @@ import {
   Loader2,
   MailOpen,
   Search,
-  X,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import EmptyState from "../../components/ui/EmptyState";
@@ -169,30 +168,15 @@ export default function NotifikasiPage() {
         />
 
 
-        {q || filter ? (
-          <button
-            type="button"
-            onClick={() => {
-              setQ("");
-              setFilter("");
-              setPage(1);
-            }}
-            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink/10 bg-white px-4 text-[12px] font-bold text-moss transition hover:text-ink"
-          >
-            <X className="size-3.5" aria-hidden="true" />
-            Reset
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={semua}
-            disabled={semuaDibaca || jumlanBelumDibaca === 0}
-            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink/10 bg-white px-4 text-[12px] font-bold text-moss transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {semuaDibaca ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
-            Baca semua
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={semua}
+          disabled={semuaDibaca || jumlanBelumDibaca === 0}
+          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-ink/10 bg-white px-4 text-[12px] font-bold text-moss transition hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {semuaDibaca ? <Loader2 className="size-3.5 animate-spin" aria-hidden="true" /> : null}
+          Baca semua
+        </button>
       </div>
 
       {loading ? (
