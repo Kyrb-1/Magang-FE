@@ -132,7 +132,7 @@ export default function ProfilPage() {
 
             <Panel
               title="Keamanan akun"
-              description="Ganti kata sandi secara berkala untuk menjaga keamanan dasbor."
+              description="Masukkan kata sandi saat ini, lalu tentukan kata sandi baru."
             >
               {loading ? (
                 <ProfilSkeleton />

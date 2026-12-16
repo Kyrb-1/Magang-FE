@@ -19,7 +19,7 @@ const serverFieldMap = {
 };
 
 export default function EmailForm({ currentEmail = "", onSaved }) {
-  const [values, setValues] = useState({ email: currentEmail, password: "" });
+  const [values, setValues] = useState({ email: "", password: "" });
   const [fieldErrors, setFieldErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -45,7 +45,7 @@ export default function EmailForm({ currentEmail = "", onSaved }) {
       const email = payload?.data?.email ?? values.email.trim();
 
       updateSessionUser({ email });
-      setValues({ email, password: "" });
+      setValues({ email: "", password: "" });
       onSaved(payload?.message ?? "Email perusahaan berhasil diperbarui.");
     } catch (error) {
       const parsed = parseValidationError(error);
@@ -80,7 +80,7 @@ export default function EmailForm({ currentEmail = "", onSaved }) {
         value={values.email}
         onChange={(event) => updateField("email", event.target.value)}
         error={fieldErrors.email}
-        hint="Gunakan email aktif. Email ini dipakai untuk masuk ke dasbor perusahaan."
+        hint="Masukkan email baru yang aktif untuk masuk ke dasbor perusahaan."
       />
 
       <PasswordField

@@ -1,37 +1,47 @@
 import { useState } from "react";
-import { Loader2, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import ConfirmDialog from "../../components/ui/ConfirmDialog";
-import FormAlert from "../../Auth/components/FormAlert";
 import PasswordField from "../../Auth/components/PasswordField";
 import { clearSession } from "../../lib/session";
 import { parseValidationError } from "../../lib/validationError";
 import { hapusAkunPerusahaan } from "../api";
 
 export default function DeleteAccountForm() {
+  const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [deleteError, setDeleteError] = useState("");
-  const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
+  const resetState = () => {
+    setPassword("");
+    setPasswordError("");
     setDeleteError("");
+  };
 
+  const openDialog = () => {
+    resetState();
+    setOpen(true);
+  };
+
+  const closeDialog = () => {
+    if (deleting) return;
+
+    setOpen(false);
+    resetState();
+  };
+
+  const handleDelete = async () => {
     if (!password) {
-      setPasswordError("Kata sandi wajib diisi untuk menghapus akun.");
+      setPasswordError("Kata sandi wajib diisi.");
       return;
     }
 
     setPasswordError("");
-    setConfirmOpen(true);
-  };
-
-  const handleDelete = async () => {
-    setDeleting(true);
     setDeleteError("");
+    setDeleting(true);
 
     try {
       const payload = await hapusAkunPerusahaan(password);
@@ -46,28 +56,58 @@ export default function DeleteAccountForm() {
 
       if (passwordMessage) {
         setPasswordError(passwordMessage);
-        setConfirmOpen(false);
       } else {
         setDeleteError(parsed.message);
       }
-    } finally {
+
       setDeleting(false);
     }
   };
 
   return (
     <>
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <p className="text-[12.5px] leading-relaxed text-moss">
-          Penghapusan akun bersifat permanen. Masukkan kata sandi untuk melanjutkan. Akun dengan
-          lowongan yang masih tersimpan tidak dapat dihapus.
-        </p>
+      <section className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-red-600/10 text-red-800 ring-1 ring-red-600/15">
+            <Trash2 className="size-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-[13.5px] font-extrabold tracking-tight text-red-900">
+              Hapus akun perusahaan
+            </h2>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-moss">
+              Tindakan permanen. Akun yang masih memiliki lowongan tidak dapat dihapus.
+            </p>
+          </div>
+        </div>
 
+        <button
+          type="button"
+          onClick={openDialog}
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-red-800 px-5 py-2.5 text-[12.5px] font-bold text-white transition hover:bg-red-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700/40"
+        >
+          <Trash2 className="size-4" aria-hidden="true" />
+          Hapus akun
+        </button>
+      </section>
+
+      <ConfirmDialog
+        open={open}
+        title="Hapus akun perusahaan?"
+        description="Seluruh data perusahaan dan akses login akan dihapus. Tindakan ini tidak dapat dibatalkan."
+        confirmLabel="Hapus akun"
+        pendingLabel="Menghapus..."
+        pending={deleting}
+        error={deleteError}
+        onConfirm={handleDelete}
+        onClose={closeDialog}
+      >
         <PasswordField
           id="perusahaan-delete-password"
           label="Kata sandi"
           autoComplete="current-password"
-          placeholder="Masukkan kata sandi akun"
+          autoFocus
+          placeholder="Masukkan kata sandi"
           value={password}
           onChange={(event) => {
             setPassword(event.target.value);
@@ -75,39 +115,7 @@ export default function DeleteAccountForm() {
           }}
           error={passwordError}
         />
-
-        <FormAlert>{deleteError}</FormAlert>
-
-        <button
-          type="submit"
-          disabled={deleting}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-[12.5px] font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {deleting ? (
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Trash2 className="size-4" aria-hidden="true" />
-          )}
-          {deleting ? "Menghapus..." : "Hapus akun perusahaan"}
-        </button>
-      </form>
-
-      <ConfirmDialog
-        open={confirmOpen}
-        title="Hapus akun perusahaan secara permanen?"
-        description="Profil, akun login, dan sesi aktif akan dihapus. Tindakan ini tidak dapat dibatalkan."
-        confirmLabel="Hapus akun"
-        pendingLabel="Menghapus..."
-        pending={deleting}
-        error={deleteError}
-        onConfirm={handleDelete}
-        onClose={() => {
-          if (!deleting) {
-            setConfirmOpen(false);
-            setDeleteError("");
-          }
-        }}
-      />
+      </ConfirmDialog>
     </>
   );
 }

@@ -144,6 +144,16 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-4">
             <FormAlert>{formError}</FormAlert>
 
+            <SelectField
+              id={fieldIds.role}
+              label="Daftar sebagai"
+              placeholder="Pilih peran Anda"
+              value={values.role}
+              onChange={(value) => updateField("role", value)}
+              options={roleOptions}
+              error={errors.role}
+            />
+
             {!isCompany && (
               <TextField
                 id={fieldIds.name}
@@ -156,6 +166,44 @@ export default function RegisterPage() {
                 onChange={(event) => updateField("name", event.target.value)}
                 error={errors.name}
               />
+            )}
+
+            {isCompany && (
+              <>
+                <TextField
+                  id={fieldIds.companyName}
+                  label="Nama perusahaan"
+                  icon={Building2}
+                  type="text"
+                  autoComplete="organization"
+                  placeholder="Nama resmi perusahaan"
+                  value={values.companyName}
+                  onChange={(event) => updateField("companyName", event.target.value)}
+                  error={errors.companyName}
+                />
+
+                <TextField
+                  id={fieldIds.industry}
+                  label="Bidang perusahaan"
+                  icon={BriefcaseBusiness}
+                  type="text"
+                  placeholder="Contoh: Teknologi Informasi"
+                  value={values.industry}
+                  onChange={(event) => updateField("industry", event.target.value)}
+                  error={errors.industry}
+                />
+
+                <TextAreaField
+                  id={fieldIds.address}
+                  label="Alamat perusahaan"
+                  autoComplete="street-address"
+                  rows={3}
+                  placeholder="Alamat lengkap perusahaan"
+                  value={values.address}
+                  onChange={(event) => updateField("address", event.target.value)}
+                  error={errors.address}
+                />
+              </>
             )}
 
             <TextField
@@ -195,54 +243,6 @@ export default function RegisterPage() {
               onChange={(event) => updateField("phone", event.target.value)}
               error={errors.phone}
             />
-
-            <SelectField
-              id={fieldIds.role}
-              label="Daftar sebagai"
-              placeholder="Pilih peran Anda"
-              value={values.role}
-              onChange={(value) => updateField("role", value)}
-              options={roleOptions}
-              error={errors.role}
-            />
-
-            {isCompany && (
-              <>
-                <TextField
-                  id={fieldIds.companyName}
-                  label="Nama perusahaan"
-                  icon={Building2}
-                  type="text"
-                  autoComplete="organization"
-                  placeholder="Nama resmi perusahaan"
-                  value={values.companyName}
-                  onChange={(event) => updateField("companyName", event.target.value)}
-                  error={errors.companyName}
-                />
-
-                <TextField
-                  id={fieldIds.industry}
-                  label="Bidang perusahaan"
-                  icon={BriefcaseBusiness}
-                  type="text"
-                  placeholder="Contoh: Teknologi Informasi"
-                  value={values.industry}
-                  onChange={(event) => updateField("industry", event.target.value)}
-                  error={errors.industry}
-                />
-
-                <TextAreaField
-                  id={fieldIds.address}
-                  label="Alamat perusahaan"
-                  autoComplete="street-address"
-                  rows={3}
-                  placeholder="Alamat lengkap perusahaan"
-                  value={values.address}
-                  onChange={(event) => updateField("address", event.target.value)}
-                  error={errors.address}
-                />
-              </>
-            )}
 
             <PasswordField
               id={fieldIds.password}

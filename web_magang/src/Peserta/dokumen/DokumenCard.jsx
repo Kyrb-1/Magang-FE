@@ -144,7 +144,7 @@ export default function DokumenCard({ item, dokumen, onChanged, onHapus }) {
               <button
                 type="button"
                 onClick={() => onHapus(item)}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-bold text-red-600 transition hover:bg-red-50"
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[12px] font-bold text-red-800 transition hover:bg-red-50"
               >
                 <Trash2 className="size-3.5" aria-hidden="true" />
                 Hapus

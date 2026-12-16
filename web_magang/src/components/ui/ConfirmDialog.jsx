@@ -2,8 +2,8 @@ import { CircleAlert, Loader2, Send, Trash2, X } from "lucide-react";
 
 const tones = {
   danger: {
-    icon: "bg-red-50 text-red-600 ring-red-600/15",
-    button: "bg-red-600 hover:bg-red-700",
+    icon: "bg-red-50 text-red-800 ring-red-800/15",
+    button: "bg-red-800 hover:bg-red-900",
   },
   primary: {
     icon: "bg-emerald-50 text-emerald-700 ring-emerald-700/15",
@@ -25,6 +25,7 @@ export default function ConfirmDialog({
   onSecondary,
   onConfirm,
   onClose,
+  children,
 }) {
   if (!open) return null;
 
@@ -65,6 +66,8 @@ export default function ConfirmDialog({
           {title}
         </h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-moss">{description}</p>
+
+        {children && <div className="mt-4">{children}</div>}
 
         {error && (
           <p className="mt-3 flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2.5 text-[12px] leading-relaxed font-semibold text-red-700 ring-1 ring-red-600/15">

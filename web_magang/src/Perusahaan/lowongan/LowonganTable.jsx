@@ -203,7 +203,7 @@ export default function LowonganTable({
                       type="button"
                       onClick={() => onDelete(lowongan)}
                       aria-label={`Hapus lowongan ${lowongan.posisi ?? lowongan.judul}`}
-                      className="grid size-8 place-items-center rounded-full border border-red-600/15 bg-white text-red-600 transition hover:bg-red-50"
+                      className="grid size-8 place-items-center rounded-full border border-red-600/15 bg-white text-red-800 transition hover:bg-red-50"
                     >
                       <Trash2 className="size-3.5" aria-hidden="true" />
                     </button>

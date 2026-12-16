@@ -1,9 +1,5 @@
 import { useState } from "react";
-import {
-  AtSign,
-  CircleAlert,
-  Mail,
-} from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import Panel from "../../components/ui/Panel";
 import ToastNotice from "../../components/ui/ToastNotice";
 import useApiResource from "../../hooks/useApiResource";
@@ -22,20 +18,6 @@ function FormSkeleton() {
       {Array.from({ length: 7 }).map((_, index) => (
         <div key={index} className="h-12 animate-pulse rounded-2xl bg-cream-deep/50" />
       ))}
-    </div>
-  );
-}
-
-function InfoLine({ icon: Icon, label, value }) {
-  return (
-    <div className="flex items-start gap-2.5 border-b border-ink/5 py-2.5 last:border-0 last:pb-0">
-      <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-cream-deep/70 text-moss">
-        <Icon className="size-3.5" aria-hidden="true" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-[10.5px] font-semibold tracking-wide text-moss/80 uppercase">{label}</p>
-        <p className="truncate text-[12.5px] font-bold text-ink">{value || "—"}</p>
-      </div>
     </div>
   );
 }
@@ -84,67 +66,55 @@ export default function ProfilPage() {
         </div>
       ) : (
         <div className="grid items-start gap-5 lg:grid-cols-[1.4fr_0.6fr]">
-          <Panel
-            title="Informasi perusahaan"
-            description="Nama dan logo ikut tersinkron ke semua lowongan Anda."
-          >
-            {loading ? (
-              <FormSkeleton />
-            ) : (
-              <ProfilForm
-                profil={data}
-                onSaved={(pesan) => {
-                  setNotice(pesan);
-                  reload();
-                }}
-                onLogoUploaded={(pesan) => {
-                  setNotice(pesan);
-                  reload();
-                }}
-              />
-            )}
-          </Panel>
+          <div className="space-y-5">
+            <Panel
+              title="Informasi perusahaan"
+              description="Nama dan logo ikut tersinkron ke semua lowongan Anda."
+            >
+              {loading ? (
+                <FormSkeleton />
+              ) : (
+                <ProfilForm
+                  profil={data}
+                  onSaved={(pesan) => {
+                    setNotice(pesan);
+                    reload();
+                  }}
+                  onLogoUploaded={(pesan) => {
+                    setNotice(pesan);
+                    reload();
+                  }}
+                />
+              )}
+            </Panel>
+
+            <DeleteAccountForm />
+          </div>
 
           <div className="space-y-5">
             <Panel title="Akun login">
               {loading ? (
                 <div className="h-24 animate-pulse rounded-xl bg-cream-deep/50" />
               ) : (
-                <div>
-                  <InfoLine icon={Mail} label="Email" value={data?.akun?.email} />
-                  <InfoLine icon={AtSign} label="Username" value={data?.akun?.username} />
-                  <p className="mt-3 text-[11.5px] leading-relaxed text-moss">
-                    Username tidak dapat diubah. Email dapat diganti melalui formulir di bawah.
-                  </p>
-                  <div className="mt-4 border-t border-ink/5 pt-4">
-                    <EmailForm
-                      currentEmail={data?.akun?.email ?? ""}
-                      onSaved={(pesan) => {
-                        setNotice(pesan);
-                        reload();
-                      }}
-                    />
-                  </div>
-                </div>
+                <EmailForm
+                  currentEmail={data?.akun?.email ?? ""}
+                  onSaved={(pesan) => {
+                    setNotice(pesan);
+                    reload();
+                  }}
+                />
               )}
             </Panel>
 
             <Panel
               title="Keamanan akun"
-              description="Ganti kata sandi secara berkala untuk menjaga keamanan dasbor."
+              description="Masukkan kata sandi saat ini untuk mengubah kata sandi akun."
             >
               {loading ? (
                 <div className="h-24 animate-pulse rounded-xl bg-cream-deep/50" />
               ) : (
                 <PasswordForm onSaved={setNotice} />
               )}
-            </Panel>
-
-            <Panel
-              title="Hapus akun perusahaan"
-              description="Hapus akun dan data perusahaan secara permanen."
-            >
-              <DeleteAccountForm />
             </Panel>
           </div>
         </div>

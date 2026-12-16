@@ -26,11 +26,29 @@ export function isUsernameValid(value) {
 export function validateRegister(values) {
   const errors = {};
 
+  if (!values.role) {
+    errors.role = "Pilih salah satu peran terlebih dahulu.";
+  }
+
   if (values.role !== "perusahaan") {
     if (!values.name.trim()) {
       errors.name = "Nama lengkap wajib diisi.";
     } else if (values.name.trim().length < 3) {
       errors.name = "Nama minimal 3 karakter.";
+    }
+  }
+
+  if (values.role === "perusahaan") {
+    if (!values.companyName.trim()) {
+      errors.companyName = "Nama perusahaan wajib diisi.";
+    }
+
+    if (!values.industry.trim()) {
+      errors.industry = "Bidang perusahaan wajib diisi.";
+    }
+
+    if (!values.address.trim()) {
+      errors.address = "Alamat perusahaan wajib diisi.";
     }
   }
 
@@ -50,24 +68,6 @@ export function validateRegister(values) {
     errors.phone = "Nomor telepon wajib diisi.";
   } else if (!isPhoneValid(values.phone)) {
     errors.phone = "Nomor telepon tidak valid. Contoh: 081234567890.";
-  }
-
-  if (!values.role) {
-    errors.role = "Pilih salah satu peran terlebih dahulu.";
-  }
-
-  if (values.role === "perusahaan") {
-    if (!values.companyName.trim()) {
-      errors.companyName = "Nama perusahaan wajib diisi.";
-    }
-
-    if (!values.industry.trim()) {
-      errors.industry = "Bidang perusahaan wajib diisi.";
-    }
-
-    if (!values.address.trim()) {
-      errors.address = "Alamat perusahaan wajib diisi.";
-    }
   }
 
   if (!values.password) {

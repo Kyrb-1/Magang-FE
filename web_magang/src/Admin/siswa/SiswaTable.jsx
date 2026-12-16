@@ -114,7 +114,7 @@ export default function SiswaTable({ items, loading, error, onEdit, onDelete, on
                     type="button"
                     onClick={() => onDelete(siswa)}
                     aria-label={`Hapus data ${siswa.nama_lengkap}`}
-                    className="grid size-8 place-items-center rounded-full border border-ink/10 bg-white text-red-600 transition hover:bg-red-50"
+                    className="grid size-8 place-items-center rounded-full border border-ink/10 bg-white text-red-800 transition hover:bg-red-50"
                   >
                     <Trash2 className="size-3.5" aria-hidden="true" />
                   </button>

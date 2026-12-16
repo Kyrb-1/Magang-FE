@@ -65,10 +65,10 @@ export default function Navbar() {
                   href={link.href}
                   onClick={() => setActiveHref(link.href)}
                   aria-current={aktif ? "location" : undefined}
-                  className={`rounded-xl px-3.5 py-2.5 text-[13.5px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf/40 ${
+                  className={`rounded-xl px-3.5 py-2.5 text-[13.5px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 ${
                     aktif
-                      ? "bg-sprout/60 text-forest ring-1 ring-leaf/20"
-                      : "text-moss hover:-translate-y-px hover:bg-sprout/50 hover:text-forest hover:ring-1 hover:ring-leaf/15"
+                      ? "bg-emerald-700 text-white ring-1 ring-emerald-900/15"
+                      : "text-moss hover:-translate-y-px hover:bg-emerald-100 hover:text-ink"
                   }`}
                 >
                   {link.label}
@@ -81,15 +81,15 @@ export default function Navbar() {
             <ThemeToggle />
             <Link
               to="/masuk"
-              className="rounded-xl px-3.5 py-2.5 text-[13.5px] font-semibold text-moss transition-all duration-200 hover:-translate-y-px hover:bg-sprout/50 hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf/40"
+              className="rounded-xl px-3.5 py-2.5 text-[13.5px] font-semibold text-moss transition-all duration-200 hover:-translate-y-px hover:bg-emerald-100 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40"
             >
               Masuk
             </Link>
             <Link
               to="/daftar"
-              className="group inline-flex items-center gap-1.5 rounded-lg bg-forest px-4 py-2.5 text-[13.5px] font-bold text-white transition hover:bg-emerald-900"
+              className="group inline-flex items-center gap-1.5 rounded-lg bg-forest px-4 py-2.5 text-[13.5px] font-bold text-white transition hover:bg-emerald-800"
             >
-              Daftar gratis
+              Daftar
               <ArrowRight
                 className="size-3.5 transition-transform group-hover:translate-x-0.5"
                 aria-hidden="true"
@@ -136,10 +136,10 @@ export default function Navbar() {
                       setMenuOpen(false);
                     }}
                     aria-current={aktif ? "location" : undefined}
-                    className={`rounded-xl px-3 py-3 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf/40 ${
+                    className={`rounded-xl px-3 py-3 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40 ${
                       aktif
-                        ? "bg-sprout/60 text-forest ring-1 ring-leaf/20"
-                        : "text-ink hover:bg-sprout/50 hover:text-forest"
+                        ? "bg-emerald-700 text-white ring-1 ring-emerald-900/15"
+                        : "text-ink hover:bg-emerald-100"
                     }`}
                   >
                     {link.label}
@@ -151,7 +151,7 @@ export default function Navbar() {
             <Link
               to="/masuk"
               onClick={() => setMenuOpen(false)}
-              className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-ink/10 bg-white/70 px-4 py-3 text-sm font-bold text-ink transition-colors duration-200 hover:border-leaf/20 hover:bg-sprout/50 hover:text-forest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf/40"
+              className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-ink/10 bg-white/70 px-4 py-3 text-sm font-bold text-ink transition-colors duration-200 hover:border-emerald-600/20 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40"
             >
               Masuk ke akun
             </Link>
@@ -160,7 +160,7 @@ export default function Navbar() {
               onClick={() => setMenuOpen(false)}
               className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-forest px-4 py-3 text-sm font-bold text-white"
             >
-              Daftar gratis
+              Daftar 
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>

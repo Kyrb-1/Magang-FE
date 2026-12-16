@@ -91,7 +91,7 @@ export default function DokumenField({
             onClick={onClear}
             disabled={disabled}
             aria-label={`Hapus ${item.label}`}
-            className="grid size-8 place-items-center rounded-full text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="grid size-8 place-items-center rounded-full text-red-800 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Trash2 className="size-3.5" aria-hidden="true" />
           </button>

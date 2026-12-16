@@ -8,8 +8,8 @@ const tones = {
     Icon: RefreshCw,
   },
   danger: {
-    icon: "bg-red-50 text-red-600 ring-red-600/15",
-    button: "bg-red-600 hover:bg-red-700",
+    icon: "bg-red-50 text-red-800 ring-red-800/15",
+    button: "bg-red-800 hover:bg-red-900",
     Icon: CircleAlert,
   },
 };
