@@ -1,4 +1,4 @@
-import { Briefcase, Building2, FileText } from "lucide-react";
+import { Briefcase, Building2 } from "lucide-react";
 import useApiResource from "../hooks/useApiResource";
 import usePageTitle from "../hooks/usePageTitle";
 import useSession from "../hooks/useSession";
@@ -9,10 +9,9 @@ import StatusPill from "../components/ui/StatusPill";
 import { formatTanggal } from "../lib/format";
 import { listLowonganPeserta } from "./lowongan/api";
 import { statusLabels, statusTones } from "./lowongan/constants";
-import { getRiwayatLamaran } from "./lamaran/api";
+import { bacaKuota } from "./lowongan/quota";
 
 const fetchLowongan = () => listLowonganPeserta();
-const fetchRiwayatLamaran = () => getRiwayatLamaran({ page: 1, per_page: 1 });
 
 function ListSkeleton({ rows = 4 }) {
   return (
@@ -39,20 +38,20 @@ export default function DashboardPage() {
   const { data, loading, error } = useApiResource(fetchLowongan, {
     key: "peserta:lowongan",
   });
-  const riwayatLamaran = useApiResource(fetchRiwayatLamaran, {
-    key: "peserta:lamaran:riwayat:dashboard",
-  });
-
   const items = data ?? [];
   const aktif = items.filter((lowongan) => lowongan.status === "aktif");
-  const totalKuota = aktif.reduce((total, lowongan) => total + Number(lowongan.kuota ?? 0), 0);
-  const sisaKuota = aktif.reduce((total, lowongan) => total + Number(lowongan.sisa_kuota ?? 0), 0);
-  const terisi = Math.max(totalKuota - sisaKuota, 0);
-  const persenTerisi = totalKuota > 0 ? Math.round((terisi / totalKuota) * 100) : 0;
   const jumlahPerusahaan = new Set(aktif.map((lowongan) => lowongan.nama_perusahaan)).size;
-  const jumlahLamaran = Number(
-    riwayatLamaran.data?.meta?.total ?? riwayatLamaran.data?.items?.length ?? 0,
+  const kuotaAktif = aktif.map(bacaKuota);
+  const ringkasanKuotaLengkap =
+    kuotaAktif.length > 0 &&
+    kuotaAktif.every((kuota) => kuota.diketahui && kuota.terisiDiketahui);
+  const totalKuota = kuotaAktif.reduce((total, kuota) => total + (kuota.kuota ?? 0), 0);
+  const terisi = kuotaAktif.reduce(
+    (total, kuota) => total + (kuota.terisiDiketahui ? kuota.terisi : 0),
+    0,
   );
+  const sisaKuota = Math.max(totalKuota - terisi, 0);
+  const persenTerisi = totalKuota > 0 ? Math.round((terisi / totalKuota) * 100) : 0;
 
   const terdekat = [...aktif]
     .sort((a, b) =>
@@ -85,15 +84,7 @@ export default function DashboardPage() {
           </p>
         </div>
       )}
-      {riwayatLamaran.error && (
-        <div className="rounded-2xl border border-amber-700/15 bg-amber-50 px-4 py-3">
-          <p className="text-[12.5px] leading-relaxed text-amber-900">
-            Jumlah lamaran belum dapat dimuat. Periksa koneksi ke server lalu muat ulang.
-          </p>
-        </div>
-      )}
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <StatCard
           icon={Briefcase}
           label="Lowongan dibuka"
@@ -101,14 +92,6 @@ export default function DashboardPage() {
           loading={loading}
           to="/siswa/lowongan"
           hint="Lowongan yang masih menerima pendaftaran."
-        />
-        <StatCard
-          icon={FileText}
-          label="Lamaran saya"
-          value={jumlahLamaran}
-          loading={riwayatLamaran.loading}
-          to="/siswa/lamaran"
-          hint="Lowongan yang sudah Anda lamar."
         />
         <StatCard
           icon={Building2}
@@ -119,14 +102,13 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="grid items-start gap-5 lg:grid-cols-[1.1fr_0.9fr]">
         <Panel
           title="Batas pendaftaran terdekat"
           description="Lowongan yang paling cepat ditutup."
           to="/siswa/lowongan"
           linkLabel="Buka daftar lowongan"
         >
-          
           {loading ? (
             <ListSkeleton />
           ) : terdekat.length === 0 ? (
@@ -153,29 +135,33 @@ export default function DashboardPage() {
           )}
         </Panel>
 
-        <div className="space-y-5">
-          <Panel title="Ringkasan kuota" description="Ketersediaan kuota dari lowongan aktif.">
-            {loading ? (
-              <div className="h-20 animate-pulse rounded-xl bg-cream-deep/50" />
-            ) : totalKuota === 0 ? (
-              <EmptyNote>Belum ada kuota untuk dihitung.</EmptyNote>
-            ) : (
-              <>
-                <ProgressBar
-                  value={persenTerisi}
-                  label={`Kuota terisi ${terisi} dari ${totalKuota}`}
-                />
-                <div className="mt-3 flex items-center justify-between text-[12px] font-bold">
-                  <span className="text-emerald-800">
-                    Terisi {terisi} ({persenTerisi}%)
-                  </span>
-                  <span className="text-moss">Sisa {sisaKuota} kuota</span>
-                </div>
-              </>
-            )}
-          </Panel>
-
-        </div>
+        <Panel
+          title="Kapasitas lowongan aktif"
+          description="Total tempat magang pada semua lowongan aktif, bukan batas lamaran per siswa."
+        >
+          {loading ? (
+            <div className="h-20 animate-pulse rounded-xl bg-cream-deep/50" />
+          ) : error ? (
+            <EmptyNote>Data kuota lowongan belum dapat dimuat.</EmptyNote>
+          ) : aktif.length === 0 ? (
+            <EmptyNote>Belum ada lowongan aktif untuk diringkas.</EmptyNote>
+          ) : !ringkasanKuotaLengkap ? (
+            <EmptyNote>Informasi kuota belum tersedia untuk semua lowongan aktif.</EmptyNote>
+          ) : (
+            <>
+              <ProgressBar
+                value={persenTerisi}
+                label={`Kuota terisi ${terisi} dari ${totalKuota}`}
+              />
+              <div className="mt-3 flex items-center justify-between text-[12px] font-bold">
+                <span className="text-emerald-800">
+                  Terisi {terisi} dari {totalKuota} ({persenTerisi}%)
+                </span>
+                <span className="text-moss">Tersedia {sisaKuota} tempat</span>
+              </div>
+            </>
+          )}
+        </Panel>
       </div>
     </div>
   );

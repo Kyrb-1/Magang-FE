@@ -14,10 +14,10 @@ export default function Hero() {
               <h1 className="mt-6 text-[2.2rem] leading-[0.98] font-extrabold tracking-[-0.035em] min-[380px]:text-[2.6rem] sm:text-[3.4rem] lg:text-[4.1rem]">
                 Magang yang
                 <br />
-                membuka jalan{" "}
+                mengantar Anda{" "}
                 <span className="relative inline-block">
                   <em className="text-gradient-green font-serif text-[1.08em] font-normal italic">
-                    karier Anda.
+                    ke dunia kerja.
                   </em>
                 </span>
               </h1>
