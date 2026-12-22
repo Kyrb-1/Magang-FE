@@ -4,7 +4,10 @@ import { resolveStorageUrl } from "../../lib/storage";
 const ENDPOINT = "/peserta/lowongan";
 
 export function resolveLogoUrl(lowongan) {
-  const logoUrl = lowongan?.logo_url;
+  const logoUrl =
+    lowongan?.logo_url ??
+    lowongan?.perusahaan?.logo_url ??
+    lowongan?.perusahaan?.logo;
 
   if (!logoUrl) return null;
 

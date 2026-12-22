@@ -8,12 +8,48 @@ export async function getRiwayatLamaran(params = {}) {
     ),
   });
 
+  if (data?.status === false) {
+    throw new Error(data.message ?? "Riwayat lamaran gagal dimuat.");
+  }
+
   const payload = data.data ?? {};
 
   return {
     items: payload.items ?? [],
     meta: payload.meta ?? null,
   };
+}
+
+export async function getLamaranDiterima() {
+  const items = [];
+  let page = 1;
+  let lastPage = 1;
+  let total = 0;
+
+  while (page <= lastPage) {
+    const result = await getRiwayatLamaran({
+      status: "diterima",
+      per_page: 50,
+      page,
+    });
+    const halamanItems = Array.isArray(result.items) ? result.items : [];
+    const diterima = halamanItems.filter(
+      (item) => String(item.status ?? "").toLowerCase() === "diterima",
+    );
+    const jumlahDariServer = Number(result.meta?.total);
+    const halamanTerakhir = Number(result.meta?.terakhir ?? result.meta?.last_page ?? page);
+
+    items.push(...diterima);
+
+    if (Number.isFinite(jumlahDariServer)) {
+      total = Math.max(total, jumlahDariServer);
+    }
+
+    lastPage = Number.isFinite(halamanTerakhir) ? Math.max(page, halamanTerakhir) : page;
+    page += 1;
+  }
+
+  return { items, total: Math.max(total, items.length) };
 }
 
 export async function batalLamaran(id) {

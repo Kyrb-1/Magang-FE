@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { CircleAlert, Info, Search } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
+import ProfilSiswaNotice from "../../components/ui/ProfilSiswaNotice";
+import { isProfilSiswaBelumLengkapError } from "../../lib/profilSiswa";
 import useApiResource from "../../hooks/useApiResource";
 import usePageTitle from "../../hooks/usePageTitle";
 import EmptyState from "../../components/ui/EmptyState";
 import SelectMenu from "../../components/ui/SelectMenu";
 import ToastNotice from "../../components/ui/ToastNotice";
+import { getLamaranDiterima } from "../lamaran/api";
+import RiwayatPenerimaanNotice from "../lamaran/RiwayatPenerimaanNotice";
 import LowonganCard from "./LowonganCard";
 import { listLowonganPeserta } from "./api";
 import { sortOptions, statusFilterOptions } from "./constants";
@@ -39,6 +43,9 @@ export default function LowonganPage() {
   const { data, loading, error, reload } = useApiResource(fetchLowongan, {
     key: "peserta:lowongan",
   });
+  const penerimaan = useApiResource(getLamaranDiterima, {
+    key: "peserta:lamaran:penerimaan-detail",
+  });
 
   useEffect(() => {
     if (!perluMuatUlang) return;
@@ -50,6 +57,22 @@ export default function LowonganPage() {
   const items = useMemo(() => data ?? [], [data]);
   const jumlahDibuka = items.filter((lowongan) => lowongan.status === "aktif").length;
   const hasFilter = Boolean(search.trim() || status);
+  const jumlahDiterima = penerimaan.data?.total ?? 0;
+  const sedangMemeriksaPenerimaan = penerimaan.loading || penerimaan.refreshing;
+  const profilBelumLengkap = isProfilSiswaBelumLengkapError(penerimaan.error);
+  const bisaMelamarGlobal =
+    jumlahDiterima === 0 &&
+    !sedangMemeriksaPenerimaan &&
+    !penerimaan.error &&
+    Number.isFinite(penerimaan.data?.total);
+  const alasanTidakBisaMelamar =
+    jumlahDiterima > 0
+      ? "Sudah diterima"
+      : penerimaan.error
+        ? profilBelumLengkap
+          ? "Lengkapi profil"
+          : "Status belum dapat diperiksa"
+        : "Memeriksa status";
 
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase();
@@ -96,12 +119,38 @@ export default function LowonganPage() {
 
       <ToastNotice message={notice} onClose={() => setNotice("")} />
 
+      {jumlahDiterima > 0 ? (
+        <RiwayatPenerimaanNotice penerimaan={penerimaan.data} />
+      ) : penerimaan.error ? (
+        profilBelumLengkap ? (
+          <ProfilSiswaNotice description="Buat dan simpan profil siswa terlebih dahulu sebelum mengajukan lamaran." />
+        ) : (
+          <div className="rounded-2xl border border-amber-700/15 bg-amber-50 px-4 py-3.5">
+            <p className="text-[12.5px] leading-relaxed font-semibold text-amber-900">
+              Riwayat penerimaan gagal diperiksa, jadi pengajuan lamaran dinonaktifkan sementara.
+            </p>
+            <button
+              type="button"
+              onClick={penerimaan.reload}
+              className="mt-2 text-[12px] font-bold text-amber-900 underline underline-offset-2"
+            >
+              Coba periksa lagi
+            </button>
+          </div>
+        )
+      ) : sedangMemeriksaPenerimaan ? (
+        <p role="status" className="text-[12px] font-semibold text-moss">
+          Memeriksa riwayat penerimaan sebelum Anda dapat melamar...
+        </p>
+      ) : null}
+
       <div className="flex items-start gap-2.5 rounded-2xl border border-ink/10 bg-white/70 px-4 py-3">
         <Info className="mt-0.5 size-4 shrink-0 text-moss" aria-hidden="true" />
         <p className="text-[12.5px] leading-relaxed text-moss">
-          Pilih lowongan yang masih dibuka lalu ajukan lamaran. Pastikan profil siswa dan dokumen
-          sudah lengkap. Lamaran yang masih berjalan atau sudah diterima tidak dapat diajukan ulang,
-          sedangkan lamaran yang dibatalkan bisa diajukan lagi selama lowongan masih dibuka.
+          Daftar lowongan dan angka kuota terisi berlaku untuk semua siswa, bukan data lamaran akun
+          ini. Status lamaran pribadi ditampilkan pada masing-masing kartu. Pastikan profil dan
+          dokumen lengkap sebelum mengajukan lamaran. Lamaran yang masih berjalan tidak dapat
+          diajukan ulang; jika pernah diterima, Anda tidak dapat melamar lagi.
         </p>
       </div>
 
@@ -168,7 +217,12 @@ export default function LowonganPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((lowongan) => (
-            <LowonganCard key={lowongan.id} lowongan={lowongan} />
+            <LowonganCard
+              key={lowongan.id}
+              lowongan={lowongan}
+              canApplyGlobally={bisaMelamarGlobal}
+              applyDisabledReason={alasanTidakBisaMelamar}
+            />
           ))}
         </div>
       )}

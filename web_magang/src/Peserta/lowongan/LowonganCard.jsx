@@ -72,7 +72,11 @@ function Chip({ icon: Icon, children }) {
   );
 }
 
-export default function LowonganCard({ lowongan }) {
+export default function LowonganCard({
+  lowongan,
+  canApplyGlobally = true,
+  applyDisabledReason = "Belum dapat dilamar",
+}) {
   const { kuota, terisi, sisa, terisiDiketahui, diketahui, penuh } = bacaKuota(lowongan);
   const persen =
     diketahui && terisiDiketahui && kuota > 0
@@ -94,13 +98,16 @@ export default function LowonganCard({ lowongan }) {
   };
   const IkonLamaran = ikonLamaran[infoLamaran.tone] ?? CircleCheck;
   const bisaMelamar =
+    canApplyGlobally &&
     !adaLamaran &&
     (typeof lowongan.bisa_dilamar === "boolean"
       ? lowongan.bisa_dilamar
       : status === "aktif" && !penuh);
 
   const labelTombol =
-    status === "belum"
+    !canApplyGlobally
+      ? applyDisabledReason
+      : status === "belum"
       ? "Belum dibuka"
       : status !== "aktif"
         ? "Pendaftaran ditutup"

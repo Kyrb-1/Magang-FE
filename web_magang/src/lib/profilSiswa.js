@@ -45,6 +45,15 @@ export function normalisasiTelepon(nilai) {
   return bersih;
 }
 
+export function isProfilSiswaBelumLengkapError(error) {
+  const message = error?.response?.data?.message ?? error?.message;
+
+  return (
+    typeof message === "string" &&
+    /lengkapi profil siswa|profil siswa belum lengkap|data siswa tidak ditemukan/i.test(message)
+  );
+}
+
 function uraikanSatuData(item) {
   if (item === null || item === undefined) return null;
   if (typeof item === "string") return labelField(item);

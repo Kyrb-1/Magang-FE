@@ -7,7 +7,8 @@ import StatusPill from "../../components/ui/StatusPill";
 import useApiResource from "../../hooks/useApiResource";
 import usePageTitle from "../../hooks/usePageTitle";
 import { formatWaktu } from "../../lib/format";
-import { getTimelineLamaran } from "./api";
+import { resolveLogoUrl } from "../lowongan/api";
+import { getLamaranDiterima, getTimelineLamaran } from "./api";
 import { riwayatStatusLabel, riwayatStatusTones } from "./constants";
 
 const DOT_STYLES = {
@@ -36,6 +37,27 @@ function TimelineSkeleton() {
   );
 }
 
+function bacaIdentitasPerusahaan(payload, fallbackLowongan) {
+  const lowongan =
+    payload?.lowongan ?? payload?.lamaran?.lowongan ?? fallbackLowongan ?? {};
+  const perusahaan = lowongan.perusahaan ?? payload?.perusahaan;
+  const nama =
+    lowongan.nama_perusahaan ??
+    (typeof perusahaan === "string"
+      ? perusahaan
+      : perusahaan?.nama ?? perusahaan?.nama_perusahaan) ??
+    payload?.data_penerimaan?.nama_perusahaan;
+  const posisi = lowongan.posisi ?? lowongan.judul ?? payload?.posisi_lowongan;
+  const logoUrl = resolveLogoUrl({
+    ...lowongan,
+    perusahaan: lowongan.perusahaan ?? perusahaan,
+  });
+
+  if (!nama && !posisi && !logoUrl) return null;
+
+  return { name: nama, position: posisi, logoUrl };
+}
+
 export default function TimelinePage() {
   usePageTitle("Timeline lamaran | RuangMagang");
 
@@ -45,7 +67,32 @@ export default function TimelinePage() {
     key: `peserta:lamaran:timeline:${id}`,
   });
 
+  const statusDiterima = data?.status_saat_ini === "diterima";
+  const identitasLangsung = bacaIdentitasPerusahaan(data);
+  const perluCariIdentitas =
+    statusDiterima && (!identitasLangsung?.name || !identitasLangsung?.logoUrl);
+  const fetchRiwayatPenerimaan = useCallback(
+    () => (perluCariIdentitas ? getLamaranDiterima() : Promise.resolve({ items: [] })),
+    [perluCariIdentitas],
+  );
+  const riwayatPenerimaan = useApiResource(fetchRiwayatPenerimaan, {
+    key: `peserta:lamaran:timeline-identitas:${id}:${perluCariIdentitas ? "lookup" : "skip"}`,
+  });
+  const lamaranDiterima = riwayatPenerimaan.data?.items?.find(
+    (item) => String(item.id ?? item.lamaran_id) === String(data?.id ?? id),
+  );
   const timeline = data?.timeline?.filter(Boolean) ?? [];
+  const identitasRiwayat = bacaIdentitasPerusahaan({}, lamaranDiterima?.lowongan);
+  const perusahaan =
+    identitasLangsung || identitasRiwayat
+      ? {
+          name: identitasLangsung?.name ?? identitasRiwayat?.name,
+          position: identitasLangsung?.position ?? identitasRiwayat?.position,
+          logoUrl: identitasLangsung?.logoUrl ?? identitasRiwayat?.logoUrl,
+        }
+      : null;
+  const companyMissing =
+    perluCariIdentitas && !perusahaan && !riwayatPenerimaan.loading && !riwayatPenerimaan.error;
 
   return (
     <div className="space-y-6">
@@ -70,6 +117,16 @@ export default function TimelinePage() {
       {!loading && !error && data?.status_saat_ini === "diterima" && (
         <DataPenerimaanPanel
           data={data?.data_penerimaan}
+          company={perusahaan}
+          companyLoading={perluCariIdentitas && riwayatPenerimaan.loading}
+          companyError={
+            perluCariIdentitas && riwayatPenerimaan.error
+              ? riwayatPenerimaan.error?.response?.data?.message ??
+                "Identitas perusahaan gagal dimuat dari riwayat lamaran."
+              : null
+          }
+          onRetryCompany={riwayatPenerimaan.reload}
+          companyMissing={companyMissing}
           description="Rincian penerimaan dan pembimbing magang dari perusahaan."
           emptyMessage="Perusahaan sudah menerima lamaran Anda, tetapi data penerimaan belum diisi."
         />

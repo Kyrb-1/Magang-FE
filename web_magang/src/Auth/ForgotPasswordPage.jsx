@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckCircle2, KeyRound, Mail } from "lucide-react";
+import { CheckCircle2, Mail } from "lucide-react";
 import { Link } from "react-router-dom";
 import ToastNotice from "../components/ui/ToastNotice";
 import usePageTitle from "../hooks/usePageTitle";
@@ -7,6 +7,7 @@ import { describeAuthError, mintaResetPassword, resetPassword } from "./api";
 import AuthLayout from "./AuthLayout";
 import AuthHeading from "./components/AuthHeading";
 import FormAlert from "./components/FormAlert";
+import OtpField from "./components/OtpField";
 import PasswordField from "./components/PasswordField";
 import PrimaryButton from "./components/PrimaryButton";
 import TextField from "./components/TextField";
@@ -165,14 +166,6 @@ export default function ForgotPasswordPage() {
     }
   };
 
-  const backToEmail = () => {
-    setStep(steps.email);
-    setValues(emptyResetValues);
-    setErrors({});
-    setFormError("");
-    setNotice("");
-  };
-
   return (
     <AuthLayout {...authPanels.lupaSandi}>
       {step === steps.email && (
@@ -227,16 +220,10 @@ export default function ForgotPasswordPage() {
             <ToastNotice message={notice} onClose={() => setNotice("")} />
             <FormAlert>{formError}</FormAlert>
 
-            <TextField
+            <OtpField
               id={fieldIds.otpCode}
               label="Kode verifikasi"
-              icon={KeyRound}
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
               autoFocus
-              maxLength={6}
-              placeholder="Contoh: 123456"
               value={values.otpCode}
               onChange={(event) => updateOtp(event.target.value)}
               error={errors.otpCode}
@@ -266,7 +253,7 @@ export default function ForgotPasswordPage() {
             <PrimaryButton pending={pending}>Simpan kata sandi</PrimaryButton>
           </form>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+          <div className="mt-5 text-[12.5px]">
             <button
               type="button"
               onClick={handleResend}
@@ -274,15 +261,6 @@ export default function ForgotPasswordPage() {
               className={`${actionClass} underline decoration-moss/30 underline-offset-4 hover:decoration-moss`}
             >
               Kirim ulang kode
-            </button>
-
-            <button
-              type="button"
-              onClick={backToEmail}
-              disabled={pending}
-              className={actionClass}
-            >
-              Ganti email
             </button>
           </div>
         </>

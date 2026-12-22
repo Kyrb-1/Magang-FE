@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AtSign, KeyRound } from "lucide-react";
+import { AtSign } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import ToastNotice from "../components/ui/ToastNotice";
 import usePageTitle from "../hooks/usePageTitle";
@@ -16,6 +16,7 @@ import {
 import AuthLayout from "./AuthLayout";
 import AuthHeading from "./components/AuthHeading";
 import FormAlert from "./components/FormAlert";
+import OtpField from "./components/OtpField";
 import PasswordField from "./components/PasswordField";
 import PrimaryButton from "./components/PrimaryButton";
 import TextField from "./components/TextField";
@@ -223,16 +224,10 @@ export default function LoginPage() {
           <form onSubmit={handleOtpSubmit} noValidate className="mt-7 space-y-4">
             <FormAlert>{formError}</FormAlert>
 
-            <TextField
+            <OtpField
               id={fieldIds.otpCode}
               label="Kode OTP"
-              icon={KeyRound}
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
               autoFocus
-              maxLength={6}
-              placeholder="Contoh: 123456"
               value={otpCode}
               onChange={(event) => updateOtp(event.target.value)}
               error={errors.otpCode}

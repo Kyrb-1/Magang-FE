@@ -32,7 +32,8 @@ import { parseValidationError } from "../../lib/validationError";
 import { bacaKuota } from "../lowongan/quota";
 import { ambilFileDokumen, listDokumen } from "../dokumen/api";
 import DokumenField from "./DokumenField";
-import { getFormLamaran, kirimLamaran } from "./api";
+import RiwayatPenerimaanNotice from "./RiwayatPenerimaanNotice";
+import { getFormLamaran, getLamaranDiterima, kirimLamaran } from "./api";
 import { bacaPersyaratan, urutanDokumen, validasiDokumen } from "./constants";
 import { normalisasiLowonganLamaran } from "./lowongan";
 
@@ -67,6 +68,9 @@ export default function LamaranFormPage() {
   const { data, loading, error, reload } = useApiResource(fetchForm, {
     key: `peserta:form-lamaran:${id}`,
   });
+  const penerimaan = useApiResource(getLamaranDiterima, {
+    key: "peserta:lamaran:penerimaan-detail",
+  });
   const dokumenTersimpanResource = useApiResource(fetchDokumenTersimpan, {
     key: "peserta:dokumen",
   });
@@ -88,10 +92,19 @@ export default function LamaranFormPage() {
   const validasi = data?.validasi ?? {};
   const kuota = bacaKuota(lowongan);
   const sudahMendaftar = Boolean(validasi.sudah_mendaftar);
+  const jumlahDiterima = penerimaan.data?.total ?? 0;
+  const pernahDiterima = jumlahDiterima > 0;
+  const sedangMemeriksaPenerimaan = penerimaan.loading || penerimaan.refreshing;
   const profilLengkap = validasi.profil_lengkap !== false;
   const dataKurang = uraikanDataKurang(validasi.data_belum_lengkap);
   const bisaDilamar =
-    validasi.bisa_dilamar !== false && !sudahMendaftar && profilLengkap;
+    validasi.bisa_dilamar !== false &&
+    !sudahMendaftar &&
+    !pernahDiterima &&
+    penerimaan.data?.total === 0 &&
+    !sedangMemeriksaPenerimaan &&
+    !penerimaan.error &&
+    profilLengkap;
   const dokumenTersimpan = useMemo(() => {
     const dokumen = dokumenTersimpanResource.data ?? [];
 
@@ -103,6 +116,29 @@ export default function LamaranFormPage() {
   const pesanError =
     error?.response?.data?.message ??
     "Form lamaran gagal dimuat. Periksa koneksi ke server lalu coba lagi.";
+  let judulPemblokiran = "Belum dapat melamar";
+  let pesanPemblokiran = alasan ?? "Lowongan ini belum dapat dilamar saat ini.";
+
+  if (sudahMendaftar) {
+    judulPemblokiran = "Lamaran sudah diajukan";
+    pesanPemblokiran =
+      "Anda sudah mendaftar ke lowongan ini. Pantau status lamaran melalui perusahaan tujuan.";
+  } else if (pernahDiterima) {
+    judulPemblokiran = "Anda sudah pernah diterima";
+    pesanPemblokiran =
+      jumlahDiterima > 1
+        ? `Riwayat Anda mencatat ${jumlahDiterima} lamaran berstatus diterima. Hubungi admin untuk menyelaraskan data penempatan. Lamaran baru tidak dapat diajukan.`
+        : "Siswa hanya dapat diterima satu kali dan tidak dapat mengajukan lamaran lagi.";
+  } else if (penerimaan.error) {
+    judulPemblokiran = "Riwayat penerimaan belum dapat diperiksa";
+    pesanPemblokiran =
+      "Status penerimaan belum dapat dipastikan, jadi form lamaran dinonaktifkan sementara.";
+  } else if (sedangMemeriksaPenerimaan) {
+    judulPemblokiran = "Memeriksa riwayat penerimaan";
+    pesanPemblokiran = "Tunggu sampai pemeriksaan riwayat penerimaan selesai.";
+  } else if (!profilLengkap) {
+    judulPemblokiran = "Profil belum lengkap";
+  }
 
   const tampilkanNotifikasi = (pesan, type = "error") => {
     const daftar = (Array.isArray(pesan) ? pesan : [pesan])
@@ -319,18 +355,27 @@ export default function LamaranFormPage() {
             <div className="rounded-2xl border border-amber-700/15 bg-amber-50 px-4 py-3.5">
               <p className="flex items-center gap-2 text-[13px] font-extrabold text-amber-900">
                 <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
-                {sudahMendaftar
-                  ? "Lamaran sudah diajukan"
-                  : !profilLengkap
-                    ? "Profil belum lengkap"
-                    : "Belum dapat melamar"}
+                {judulPemblokiran}
               </p>
               <p className="mt-1 text-[12.5px] leading-relaxed text-amber-800">
-                {alasan ??
-                  (sudahMendaftar
-                    ? "Anda sudah mendaftar ke lowongan ini. Pantau status lamaran melalui perusahaan tujuan."
-                    : "Lowongan ini belum dapat dilamar saat ini.")}
+                {pesanPemblokiran}
               </p>
+
+              {pernahDiterima && (
+                <div className="mt-3">
+                  <RiwayatPenerimaanNotice penerimaan={penerimaan.data} />
+                </div>
+              )}
+
+              {penerimaan.error && (
+                <button
+                  type="button"
+                  onClick={penerimaan.reload}
+                  className="mt-2 text-[12px] font-bold text-amber-900 underline underline-offset-2"
+                >
+                  Coba periksa lagi
+                </button>
+              )}
 
               {!profilLengkap && dataKurang.length > 0 && (
                 <ul className="mt-2 space-y-1">

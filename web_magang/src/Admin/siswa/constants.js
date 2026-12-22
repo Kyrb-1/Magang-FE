@@ -36,7 +36,7 @@ export function toSiswaForm(siswa) {
     tanggal_lahir: siswa?.tanggal_lahir ?? "",
     email: siswa?.akun?.email ?? "",
     username: siswa?.akun?.username ?? "",
-    no_telepon: siswa?.no_telepon ?? "",
+    no_telepon: siswa?.no_telepon ?? siswa?.akun?.no_telepon ?? "",
     status: siswa?.akun?.status ?? "aktif",
     alamat: siswa?.alamat ?? "",
     password: "",

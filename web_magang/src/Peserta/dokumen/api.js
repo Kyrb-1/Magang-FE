@@ -5,6 +5,10 @@ const ENDPOINT = "/peserta/dokumen";
 export async function listDokumen() {
   const { data } = await api.get(ENDPOINT);
 
+  if (data?.status === false) {
+    throw new Error(data.message ?? "Dokumen gagal dimuat.");
+  }
+
   return unwindDokumen(data?.data);
 }
 export async function unggahDokumen(jenis, file, onProgress) {

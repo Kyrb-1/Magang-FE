@@ -1,5 +1,7 @@
+import { useState } from "react";
 import {
   Briefcase,
+  Building2,
   CalendarDays,
   FileText,
   Lock,
@@ -35,8 +37,56 @@ function PanelSkeleton() {
   );
 }
 
+function CompanyIdentity({ company }) {
+  const [logoError, setLogoError] = useState(false);
+  const name = company.name || "Perusahaan magang";
+  const initial = name.charAt(0).toUpperCase();
+  const title = company.position || name;
+
+  return (
+    <div className="mb-4 flex min-w-0 items-center gap-4">
+      <span
+        aria-hidden="true"
+        className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-cream text-lg font-extrabold text-moss"
+      >
+        {company.logoUrl && !logoError ? (
+          <img
+            src={company.logoUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="size-full object-cover"
+            onError={() => setLogoError(true)}
+          />
+        ) : (
+          initial
+        )}
+      </span>
+      <div className="min-w-0">
+        <p className="text-[10px] font-bold tracking-[0.12em] text-moss/70 uppercase">
+          Perusahaan penerima
+        </p>
+        <p className="mt-1 break-words text-[17px] leading-snug font-extrabold tracking-tight text-ink">
+          {title}
+        </p>
+        {company.position && company.name && (
+          <p className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold text-moss">
+            <Building2 className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="break-words">{name}</span>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function DataPenerimaanPanel({
   data,
+  company,
+  companyLoading = false,
+  companyError = null,
+  onRetryCompany,
+  companyMissing = false,
   loading = false,
   title = "Data penerimaan",
   description = "Tanggal magang, penandatangan surat, dan pembimbing yang tercatat.",
@@ -45,6 +95,34 @@ export default function DataPenerimaanPanel({
 }) {
   return (
     <Panel title={title} description={description}>
+      {company && <CompanyIdentity company={company} />}
+      {companyLoading && (
+        <p className="mb-4 rounded-xl bg-cream/60 px-3.5 py-3 text-[12px] font-semibold text-moss">
+          Memuat identitas perusahaan...
+        </p>
+      )}
+      {companyError && (
+        <div
+          role="alert"
+          className="mb-4 flex flex-col gap-2 rounded-xl border border-amber-700/15 bg-amber-50 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p className="text-[12px] leading-relaxed text-amber-900">{companyError}</p>
+          {onRetryCompany && (
+            <button
+              type="button"
+              onClick={onRetryCompany}
+              className="shrink-0 self-start rounded-full border border-amber-700/20 bg-white px-3 py-1.5 text-[11px] font-bold text-amber-900 sm:self-auto"
+            >
+              Coba lagi
+            </button>
+          )}
+        </div>
+      )}
+      {companyMissing && (
+        <p className="mb-4 rounded-xl border border-ink/5 bg-cream/60 px-3.5 py-3 text-[12px] leading-relaxed text-moss">
+          Nama dan logo perusahaan belum tersedia pada data lamaran ini.
+        </p>
+      )}
       {loading ? (
         <PanelSkeleton />
       ) : !data ? (
